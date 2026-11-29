@@ -1300,8 +1300,8 @@
     if(data.prefs.hideDone) applyFilters();
     updateStats(); save();
     const nowMand = mandDone(), nowAll = allDone();
-    if(nowAll && !wasAll) later(grandCelebration,350);
-    else if(nowMand && !wasMand) later(mandatoryCelebration,350);
+    if(nowAll && !wasAll) cue(grandCelebration,350);
+    else if(nowMand && !wasMand) cue(mandatoryCelebration,350);
   }
   list.addEventListener("click", e=>{
     const btn = e.target.closest(".status"); if(!btn) return;
@@ -1615,17 +1615,30 @@
 
   const COLORS = ["#ffffff","#ffffff","#fff5f5","#ffe1e1","#ffc4c4","#ff9b9b","#ff6f6f","#f4484f","#ed1d24","#cf161e","#a61017","#7d0b11","#d47a7c"];
   const GREENS = ["#0fdf4c","#2bff66","#7dff9d","#c8ffd6","#0a7d33","#13b84a","#b9ffcb","#075c27"];
-  const parts = []; let running = false;
+  const parts = []; let loopId = 0;
   const waves = []; let flash = 0;
+  let looping = false, celebrating = 0;
   const rnd = (a,b)=>a+Math.random()*(b-a);
   const pick = a=>a[Math.floor(Math.random()*a.length)];
-  let timers = [];
-  const later = (fn,ms)=>{ const t=setTimeout(()=>{ timers=timers.filter(x=>x!==t); fn(); },ms); timers.push(t); return t; };
+  let timers = [];            // celebration sequences own these; a new one cancels them
+  let loopTimers = [];        // bursts and small follow-ups; they finish on their own
+  const later = (fn,ms)=>{
+    const t=setTimeout(()=>{ loopTimers=loopTimers.filter(x=>x!==t); fn(); },ms);
+    loopTimers.push(t); return t;
+  };
   const every = (fn,ms,dur)=>{
     const t=setInterval(fn,ms); timers.push(t);
     const e=setTimeout(()=>{ clearInterval(t); timers=timers.filter(x=>x!==t&&x!==e); },dur); timers.push(e);
   };
-  const stopTimers = ()=>{ timers.forEach(t=>{clearTimeout(t);clearInterval(t);}); timers=[]; };
+  // A celebration queued by a status change must survive other celebrations
+  // calling stopTimers(), otherwise finishing the 6th mandatory film and the
+  // 51st film in quick succession swallows the finale.
+  let cueTimer = 0;
+  const cue = (fn,ms)=>{ clearTimeout(cueTimer); cueTimer=setTimeout(()=>{ cueTimer=0; fn(); },ms); };
+  const stopTimers = ()=>{
+    timers.forEach(t=>{clearTimeout(t);clearInterval(t);}); timers=[];
+    loopTimers.forEach(t=>clearTimeout(t)); loopTimers=[];
+  };
 
   function spawn(x,y,angle,speed,o){
     if(parts.length > 1600) return;
@@ -1672,8 +1685,28 @@
     }
     startLoop();
   }
-  function startLoop(){ if(!running){ running=true; requestAnimationFrame(tick); } }
-  function tick(ts){
+  // Every loop gets its own id, so a loop that stopped (or was superseded) can never
+  // leave the engine thinking a frame is still queued.
+  function startLoop(){
+    if(looping) return;
+    looping = true;
+    const id = ++loopId;
+    requestAnimationFrame(ts=>tick(ts,id));
+  }
+  function tick(ts,id){
+    if(id !== loopId) return;          // a newer loop took over; this frame is stale
+    looping = false;                   // this frame is running, so nothing is queued
+    try { frame(ts,id); }
+    catch(e){
+      // Never leave the canvas frozen: drop the broken effect and keep going.
+      doom.on = false; doom.boom = false;
+      if(id === loopId && !looping){
+        looping = true;
+        requestAnimationFrame(t2=>tick(t2,id));
+      }
+    }
+  }
+  function frame(ts,id){
     const now = ts || performance.now();
     ctx2.clearRect(0,0,W,H);
     if(doom.on) drawDoom(now);
@@ -1705,8 +1738,11 @@
     }
     if(flash > .01){ ctx2.fillStyle = `rgba(255,255,255,${Math.min(.85,flash)})`; ctx2.fillRect(0,0,W,H); flash *= .82; }
     else flash = 0;
-    if(parts.length||timers.length||waves.length||flash>0||doom.on) requestAnimationFrame(tick);
-    else { running=false; ctx2.clearRect(0,0,W,H); }
+    if(parts.length||celebrating||waves.length||flash>0||doom.on){
+      looping = true;
+      requestAnimationFrame(ts=>tick(ts,id));
+    }
+    else ctx2.clearRect(0,0,W,H);
   }
 
   // ---- Dr. Doom binary face: rises from the bottom, then detonates into a firework ----
@@ -1801,23 +1837,30 @@
     const a = Math.min(1, el/280);
     doom.view = {cx:W/2, cy, s};
     ctx2.save();
-    ctx2.globalAlpha = a;
-    ctx2.translate(W/2, cy);
-    ctx2.scale(s, s);
-    ctx2.drawImage(doom.face, -doom.fw/2, -doom.fh/2);
-    if(el > RISE*.45 && doom.cells.length){
-      // a few digits flicker bright while the face rises
-      ctx2.font = doom.font;
-      ctx2.textAlign = "center";
-      ctx2.textBaseline = "middle";
-      ctx2.fillStyle = "#eafff1";
-      ctx2.shadowColor = "rgba(120,255,160,.95)";
-      ctx2.shadowBlur = 10;
-      const list = doom.hot.length ? doom.hot : doom.cells;
-      for(let k=0; k<16; k++){
-        const cl = list[Math.floor(Math.random()*list.length)];
-        ctx2.fillText(cl.c, cl.x - doom.fw/2, cl.y - doom.fh/2);
+    try {
+      ctx2.globalAlpha = a;
+      ctx2.translate(W/2, cy);
+      ctx2.scale(s, s);
+      ctx2.drawImage(doom.face, -doom.fw/2, -doom.fh/2);
+      if(el > RISE*.45 && doom.cells.length){
+        // a few digits flicker bright while the face rises
+        ctx2.font = doom.font;
+        ctx2.textAlign = "center";
+        ctx2.textBaseline = "middle";
+        ctx2.fillStyle = "#eafff1";
+        ctx2.shadowColor = "rgba(120,255,160,.95)";
+        ctx2.shadowBlur = 10;
+        const list = doom.hot.length ? doom.hot : doom.cells;
+        for(let k=0; k<16; k++){
+          const cl = list[Math.floor(Math.random()*list.length)];
+          ctx2.fillText(cl.c, cl.x - doom.fw/2, cl.y - doom.fh/2);
+        }
       }
+    } catch(e){
+      // If the face cannot be drawn, go straight to the firework rather than losing the finale.
+      ctx2.restore();
+      doomExplode();
+      return;
     }
     ctx2.restore();
     if(!doom.boom && el >= RISE + HOLD) doomExplode();
@@ -1869,6 +1912,7 @@
 
   function mandatoryCelebration(){
     stopTimers();
+    celebrating = 5;
     $("#mandCard").classList.add("show");
     if(!reducedMotion()){
       flash = .6;
@@ -1883,6 +1927,7 @@
   }
   function grandCelebration(){
     stopTimers();
+    celebrating = 17;
     $("#mandCard").classList.remove("show");
     $("#grand").classList.remove("show");
     doom.on = false; doom.boom = false;
@@ -1903,6 +1948,8 @@
   }
   function closeFloating(){
     stopTimers();
+    clearTimeout(cueTimer); cueTimer=0;
+    celebrating = 0;
     doom.on = false; doom.boom = false;
     $("#mandCard").classList.remove("show");
     $("#grand").classList.remove("show");
