@@ -14,19 +14,19 @@ The page icon is `favicon.svg`, the static MM mark from `mm-logo.svg` on a flat 
 
 Highest priority, never broken:
 - Rounded design. Every surface, control, container, menu, input, scrollbar thumb and bar has rounded corners. There are no square edges.
-- No glass. Interface surfaces are solid and opaque, without translucency or blur. The logo's shine glow is a contained brand effect, not a UI surface.
+- No glass. Interface surfaces are solid and opaque, without translucency or blur. The logo's shine glow and the mandatory cards' bright white shimmer ring are contained frame effects, not glass UI surfaces.
 - Nested cards. Groups of related information sit in one outer card and each separate piece of information sits in its own inner card that looks like a button.
-- Matte surfaces. UI surfaces are flat and understated; the logo's glow stays local to its frame shine.
+- Matte surfaces. UI surfaces are flat and understated; glow stays local to the logo's frame shine and the mandatory cards' frame shimmer ring.
 
 Second priority:
-- Borders are avoided. None are used on cards. The only outlines are the keyboard focus outline and the temporary "show in checklist" target outline, both in the accent color.
+- Borders are avoided on standard cards. Mandatory cards carry a subtle white frame track for their bright white shimmer ring, and the only outlines are the keyboard focus outline and the temporary "show in checklist" target outline, both in the accent color.
 - No hover effects on cards, rows, links or controls. The pointer cursor is the only feedback there. The one hover reveal is the brand: hovering the logo eases the "Marvel Marathon" wordmark out beside it. It is limited to devices with a real pointer, so touch screens never depend on it.
 - The brand wordmark uses the normal text color (`--text`). No saturated or decorative color is introduced by the reveal.
 - Status colors are soft and muted: soft green for success and finished, soft red for errors and destructive actions.
 
 Additional rules:
-- CSS shadows are disabled globally with `box-shadow: none !important` and `text-shadow: none !important`; the logo alone uses an SVG blur glow on its frame shine.
-- No gradients in the interface. The logo alone uses a small SVG blur on its frame shine.
+- CSS shadows are disabled globally with `box-shadow: none !important` and `text-shadow: none !important`; only the logo and mandatory card shimmer rings use an SVG blur glow on their frame shine.
+- No gradients in the interface (apart from the finished row status text treatment and the logo's internal sheen).
 - No em dashes in any text.
 - No all caps text, no uppercase transforms, no letter spacing tricks.
 - No numbered card or section labels. Films are not numbered on screen. Their order is the order of the list.
@@ -93,7 +93,7 @@ Each film row is an inner card (`--g2`) with:
 
 The six mandatory films are Avengers: Endgame, Doctor Strange in the Multiverse of Madness, Deadpool & Wolverine, Captain America: Brave New World, Thunderbolts*, and The Fantastic Four: First Steps.
 
-They stand out through the accent tile, the accent Mandatory pill, and a continuous 2.6 second pulse of the row background color between two flat dark blue tones (`#1b2737` and `#0f161f`). When finished, the pulse switches to two flat dark green tones (`#1a2c20` and `#0f1812`) and continues. The pulse never exceeds the brightness of the parent group, so the row stays darker than its group.
+They stand out through the accent tile, the accent Mandatory pill, and a continuous ShineBorder-style bright white (`#FFFFFF`) SVG shimmer ring around the rounded border of each mandatory card (both on checklist film rows and on the mandatory film cards on the Progress page). Just like the brand logo's frame shine, a subtle white track hugs the card border while a layered bright white glow and hot white core chase smoothly around the perimeter. When `prefers-reduced-motion: reduce` is active, the moving shine is hidden and only the quiet white frame edge remains.
 
 ### Status button
 
@@ -128,7 +128,7 @@ These run automatically when the condition becomes true by changing a status.
 ## Animation inventory
 
 Animation is kept to the minimum required by the product. The animations are:
-- The mandatory row pulse.
+- The mandatory card bright white shimmer ring around the rounded card frame (checklist mandatory rows in 2.8s and progress mandatory cards in 2.4s), hidden when `prefers-reduced-motion: reduce` is active.
 - The watching wave.
 - The finished check drawing in and settling when a film becomes finished.
 - Progress bar easing.
