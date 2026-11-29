@@ -66,8 +66,8 @@ The app UI palette is gray, black, white and one accent. Green and red are reser
 
 - The app is a full height column: floating nav bar on top, a scroll container (`#scroller`) below it. The nav never overlaps content because content scrolls inside its own container.
 - Content width is capped at 56rem and centered.
-- The nav is a fully rounded pill, `.8rem` from the window edges, with the brand on the left and three page links on the right. The brand is `mm-logo.svg` alone, a Marvel-red rounded tile with a white double-M mark, shown at 2rem tall. It stays about `2.5rem` wide, so the logo alone leaves the pill uncluttered. One red-and-white shine runs quickly around the rounded frame in a ShineBorder-style loop: a soft red aura carries a bright white core, and the track hugs the tile border so the whole shine stays visible. Inside the tile one slow, matte white shimmer band passes across the red, clipped to the rounded tile and held back to a low opacity so it reads as a soft sheen rather than glass. Nothing orbits the mark and no highlight sweeps across the letters. The `#still` asset variant and reduced-motion setting show the static mark.
-- The wordmark is hidden at rest on every width. When the nav has at least `56rem` of available width and a real pointer is present, hovering or focusing the logo eases "Marvel Marathon" out beside it in about `0.26s`, with a short offset that settles as it lands. It stays out for as long as the pointer or focus remains and only retracts on hover out or focus out, so it never times out on its own. At narrower nav widths, the wordmark stays hidden even on hover; inactive nav links collapse to icon-only circles at 580px and below, and film rows drop the leading tile and text status label. At 380px and below the active nav link is icon only too, so the logo and links fit. All nav links retain accessible names.
+- The nav is a fully rounded pill, `.8rem` from the window edges, with the brand on the left and four page links on the right. The brand is `mm-logo.svg` alone, a Marvel-red rounded tile with a white double-M mark, shown at 2rem tall. It stays about `2.5rem` wide, so the logo alone leaves the pill uncluttered. One red-and-white shine runs quickly around the rounded frame in a ShineBorder-style loop: a soft red aura carries a bright white core, and the track hugs the tile border so the whole shine stays visible. Inside the tile one slow, matte white shimmer band passes across the red, clipped to the rounded tile and held back to a low opacity so it reads as a soft sheen rather than glass. Nothing orbits the mark and no highlight sweeps across the letters. The `#still` asset variant and reduced-motion setting show the static mark.
+- The wordmark is hidden at rest on every width. When the nav has at least `56rem` of available width and a real pointer is present, hovering or focusing the logo eases "Marvel Marathon" out beside it in about `0.26s`, with a short offset that settles as it lands. It stays out for as long as the pointer or focus remains and only retracts on hover out or focus out, so it never times out on its own. At narrower nav widths, the wordmark stays hidden even on hover. Because there are four page links, the collapse points follow the nav's own width: below `33rem` inactive nav links shrink to icon-only circles, and below `24rem` the active link is icon only too, so the logo and links always fit. Separately, at 580px and below film rows drop the leading tile and text status label. All nav links retain accessible names.
 
 ## Pages
 
@@ -76,6 +76,7 @@ Navigation uses hash routes, each with its own content only. The last page and i
 - `#checklist`: heading, a Guide group, and the Films group.
 - `#progress`: Overview, Completion, Mandatory films, Achievements.
 - `#data`: Saved on this device, Manage.
+- `#legal`: Ownership, Your data, Terms.
 
 ### Checklist page
 
@@ -115,6 +116,16 @@ Finishing sets a timestamp. Moving back to another state removes it.
 
 - Saved on this device: films finished, last saved time, storage used.
 - Manage: Export (downloads a JSON backup), Import (reads a JSON backup, validates the shape, shows a soft red message when invalid), Reset (opens a custom confirmation card).
+
+### Legal page
+
+A short, readable notice in three groups, built from the same outer group and inner card pattern as every other page. Nothing here changes progress or is stored; the only control is one outbound credit link.
+
+- Ownership: a fan project made for personal use, film titles and logos used only to identify films, and the Marvel trademark plus the X-Men logo credit. The Wikimedia Commons file link uses the same public domain credit as the line below the film list.
+- Your data: everything stays in this browser on this device and is never sent anywhere, and Export or Reset on the Data page keeps the reader in control.
+- Terms: no warranty, no tracking (the page names the external hosts it loads a typeface, p5.js, Tailwind and the X-Men logo from, and says progress is never part of those requests), and no affiliation or commercial claim to any title or logo.
+
+The page uses the filled `i-shield` and `i-scale` sprite icons, the in-card link inherits the card text color with a muted underline, and the page title follows the same `MM | Legal` pattern as the other secondary pages.
 
 ## Celebrations
 
