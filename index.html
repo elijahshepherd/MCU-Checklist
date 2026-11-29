@@ -107,6 +107,22 @@
   .card .d a{color:inherit;text-decoration:underline;text-decoration-color:#5f5f5f;text-underline-offset:.16em}
   .card.flex{display:flex;align-items:center;gap:.9rem}
   .card.flex>div:last-child{min-width:0}
+  .ach{cursor:pointer;position:relative;overflow:hidden}
+  .ach[aria-disabled="true"]{cursor:default}
+  .ach[aria-disabled="false"]{box-shadow:0 0 0 1px rgba(237,29,36,.5),0 0 16px rgba(237,29,36,.28);animation:achBreathe 2.6s ease-in-out infinite}
+  .ach[aria-disabled="false"]::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-60%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:achSweep 3.8s ease-in-out infinite;pointer-events:none}
+  .ach[aria-disabled="false"] .tile .ic{animation:achTile 2.6s ease-in-out infinite}
+  .ach.pop{animation:achPop .7s cubic-bezier(.2,1.5,.4,1) both,achBreathe 2.6s ease-in-out infinite .7s}
+  .ach.pop .tile{animation:achTilePop .75s cubic-bezier(.2,1.7,.4,1) both}
+  @keyframes achBreathe{0%,100%{box-shadow:0 0 0 1px rgba(237,29,36,.45),0 0 10px rgba(237,29,36,.18)}50%{box-shadow:0 0 0 1px rgba(237,29,36,.75),0 0 28px rgba(237,29,36,.45)}}
+  @keyframes achSweep{0%{left:-60%}55%,100%{left:130%}}
+  @keyframes achTile{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}
+  @keyframes achPop{0%{transform:scale(.93)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+  @keyframes achTilePop{0%{transform:scale(.55) rotate(-16deg)}60%{transform:scale(1.3) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+  @media (prefers-reduced-motion:reduce){
+    .ach[aria-disabled="false"],.ach[aria-disabled="false"] .tile .ic,.ach.pop,.ach.pop .tile{animation:none}
+    .ach[aria-disabled="false"]::after{display:none}
+  }
   .sep{height:1px;border:0;background:var(--sep);margin:1.05rem -1.1rem;width:auto}
 
   .pill{display:inline-flex;align-items:center;height:1.45rem;padding:0 .65rem;border-radius:999px;background:#2c2c2c;color:var(--muted);font-size:.7rem;font-weight:500;white-space:nowrap}
@@ -124,10 +140,11 @@
   .logo-attribution{margin-top:.9rem;color:var(--muted);font-size:.68rem;line-height:1.4}
   .logo-attribution a{color:inherit}
 
-  .tile{width:2.8rem;height:2.8rem;border-radius:.95rem;background:#303030;color:#8d8d8d;display:grid;place-items:center;flex:none}
+  .tile{width:2.8rem;height:2.8rem;border-radius:.95rem;background:#303030;color:#8d8d8d;display:grid;place-items:center;flex:none;position:relative}
   .tile.on{background:var(--accent);color:var(--accent-ink)}
   .tile.lg{width:3.6rem;height:3.6rem;border-radius:1.2rem}
   .tile.lg .ic{width:1.8rem;height:1.8rem}
+  .tile .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit;display:block}
 
   .controls{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
   .input-wrap{position:relative;flex:1 1 100%}
@@ -163,6 +180,7 @@
 
   .row.mandatory,.mcard{position:relative;isolation:isolate}
   .row.mandatory .tile{background:var(--accent);color:var(--accent-ink)}
+  .row.mandatory .tile .poster{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:.75rem}
   .shimmer-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
 
   .status{position:relative;width:2.9rem;height:2.9rem;border-radius:50%;border:0;padding:0;background:var(--g3);overflow:hidden;isolation:isolate;flex:none}
@@ -1018,6 +1036,7 @@
   const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const elOf = t => (t && t.nodeType===1) ? t : (t ? t.parentElement : null);
   const icon = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+  const reducedMotion = ()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const MARVEL_MARK = `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="#ff0000" class="universe-logo marvel-mark" role="img" aria-label="Marvel"><title fill="#ff0000">marvel</title><path fill="#ff0000" d="M11.5 9.826h-.01V12a.65.65 0 0 0 .287-.069a1.08 1.08 0 0 0 .528-1.03c0-1.047-.713-1.076-.805-1.075M2 7.975v8.05h20v-8.05Zm16.925 4.637h-1.094v1.55h1.094v1.215h-2.3V9.251l-.971 6.126h-1.421l-.726-4.347a1.96 1.96 0 0 1-.713 1.722l.769 2.621h-1.2l-.586-2.237l-.284.041v2.194H9.182l-.142-1.04h-.955l-.142 1.04H5.589V12.12l-.547 3.257h-.649l-.556-3.257v3.257h-1.22V8.619h1.55l.544 3.492l.559-3.492h1.549v6.215l.932-6.216H9.37l.9 6v-6h1.238a1.96 1.96 0 0 1 1.763 1.1l-.138-1.1h1.236l.558 4.116l.573-4.115h3.428v1.232h-1.097v1.527h1.094Zm2.46 2.764h-2.249V8.618h1.211v5.543h1.038Zm-13.156-2.11h.683l-.348-2.89Z"/></svg>`;
   const X_MEN_MARK = `<img class="universe-logo xmen-mark" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/X-Men_logo.svg" alt="X-Men" loading="lazy" decoding="async">`;
   const universeLogo = uni => uni==="MCU" ? MARVEL_MARK : X_MEN_MARK;
@@ -1159,7 +1178,7 @@
     li.className = "row" + (m.must?" mandatory":"");
     li.dataset.i = m.i;
     li.innerHTML = `
-      <span class="tile">${icon(m.must?"star":"film")}</span>
+      <span class="tile">${icon(m.must?"star":"film")}<img class="poster" src="posters/${String(m.i).padStart(2,"0")}.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>
       <div style="min-width:0">
         <div class="name">${esc(m.title)}</div>
         <div class="meta">
@@ -1258,8 +1277,10 @@
   }
   function setAch(sel,on){
     const el = $(sel);
+    const was = el.getAttribute("aria-disabled")==="false";
     el.setAttribute("aria-disabled", on?"false":"true");
     el.querySelector(".tile").classList.toggle("on", on);
+    if(on && !was && !reducedMotion()){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
   }
   function renderDataPage(){
     const done = data.states.filter(v=>v===2).length;
@@ -1592,8 +1613,10 @@
   function resize(){ const dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx2.setTransform(dpr,0,0,dpr,0,0); }
   addEventListener("resize", resize); resize();
 
-  const COLORS = ["#f29b9d","#f7c8c8","#d47a7c","#9fd0aa","#c9e6cf","#ececec","#bdbdbd"];
+  const COLORS = ["#ffffff","#ffffff","#fff5f5","#ffe1e1","#ffc4c4","#ff9b9b","#ff6f6f","#f4484f","#ed1d24","#cf161e","#a61017","#7d0b11","#d47a7c"];
+  const GREENS = ["#0fdf4c","#2bff66","#7dff9d","#c8ffd6","#0a7d33","#13b84a","#b9ffcb","#075c27"];
   const parts = []; let running = false;
+  const waves = []; let flash = 0;
   const rnd = (a,b)=>a+Math.random()*(b-a);
   const pick = a=>a[Math.floor(Math.random()*a.length)];
   let timers = [];
@@ -1605,10 +1628,11 @@
   const stopTimers = ()=>{ timers.forEach(t=>{clearTimeout(t);clearInterval(t);}); timers=[]; };
 
   function spawn(x,y,angle,speed,o){
+    if(parts.length > 1600) return;
     parts.push({
       x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
-      size:rnd(o.min||7,o.max||13),color:pick(COLORS),shape:o.shape||pick(["rect","rect","strip","circle"]),
-      rot:rnd(0,6.28),vr:rnd(-.3,.3),wob:rnd(0,6.28),wobS:rnd(.05,.15),
+      size:rnd(o.min||7,o.max||13),color:o.color||(o.colors?pick(o.colors):pick(COLORS)),shape:o.shape||pick(["rect","rect","strip","circle"]),
+      rot:rnd(0,6.28),vr:rnd(-.3,.3),wob:rnd(0,6.28),wobS:rnd(.05,.15),align:!!o.align,
       g:o.g??.18,drag:o.drag??.985,life:1,decay:o.decay??0
     });
   }
@@ -1634,12 +1658,41 @@
     for(let k=0;k<n;k++) spawn(x,y,k/n*Math.PI*2+rnd(-.05,.05),rnd(3,9),{shape:"circle",min:4,max:8,g:.07,drag:.96,decay:.012});
     startLoop();
   }
+  function shockwave(x,y,max,color,w,dur){
+    waves.push({x,y,max:Math.max(40,max),color:color||"#ffffff",w:w||3,dur:dur||650,t0:performance.now()});
+    startLoop();
+  }
+  function fountain(x,n){
+    burst(x,H+6,n||70,{angle:-Math.PI/2,spread:.55,speed:16+H/70,g:.4,drag:.985});
+  }
+  function ringBurst(x,y,n,speed,colors){
+    for(let k=0;k<n;k++){
+      const a=k/n*6.283+rnd(-.025,.025);
+      spawn(x,y,a,rnd(speed*.88,speed*1.12),{shape:"strip",colors,align:true,g:.13,drag:.973,decay:.01,min:9,max:16});
+    }
+    startLoop();
+  }
   function startLoop(){ if(!running){ running=true; requestAnimationFrame(tick); } }
-  function tick(){
+  function tick(ts){
+    const now = ts || performance.now();
     ctx2.clearRect(0,0,W,H);
+    if(doom.on) drawDoom(now);
+    for(let k=waves.length-1;k>=0;k--){
+      const wv = waves[k], wp = (now - wv.t0) / wv.dur;
+      if(wp >= 1){ waves.splice(k,1); continue; }
+      const r = 12 + (wv.max - 12) * (1 - Math.pow(1 - wp, 3));
+      ctx2.save();
+      ctx2.globalAlpha = (1 - wp) * .9;
+      ctx2.strokeStyle = wv.color;
+      ctx2.lineWidth = Math.max(.5, wv.w * (1 - wp * .6));
+      ctx2.beginPath(); ctx2.arc(wv.x, wv.y, r, 0, 6.283); ctx2.stroke();
+      ctx2.restore();
+    }
     for(let k=parts.length-1;k>=0;k--){
       const p = parts[k];
-      p.vx*=p.drag; p.vy=p.vy*p.drag+p.g; p.x+=p.vx+Math.sin(p.wob)*.6; p.y+=p.vy; p.rot+=p.vr; p.wob+=p.wobS;
+      p.vx*=p.drag; p.vy=p.vy*p.drag+p.g; p.x+=p.vx+Math.sin(p.wob)*.6; p.y+=p.vy;
+      if(p.align) p.rot = Math.atan2(p.vy,p.vx); else p.rot+=p.vr;
+      p.wob+=p.wobS;
       if(p.decay) p.life-=p.decay;
       if(p.y>H+40||p.life<=0||p.x<-80||p.x>W+80){ parts.splice(k,1); continue; }
       ctx2.save(); ctx2.translate(p.x,p.y); ctx2.rotate(p.rot);
@@ -1650,22 +1703,162 @@
       else { ctx2.beginPath(); ctx2.arc(0,0,s/2,0,6.283); ctx2.fill(); }
       ctx2.restore();
     }
-    if(parts.length||timers.length) requestAnimationFrame(tick); else { running=false; ctx2.clearRect(0,0,W,H); }
+    if(flash > .01){ ctx2.fillStyle = `rgba(255,255,255,${Math.min(.85,flash)})`; ctx2.fillRect(0,0,W,H); flash *= .82; }
+    else flash = 0;
+    if(parts.length||timers.length||waves.length||flash>0||doom.on) requestAnimationFrame(tick);
+    else { running=false; ctx2.clearRect(0,0,W,H); }
   }
 
-  function mandatoryCelebration(){
-    stopTimers();
-    $("#mandCard").classList.add("show");
-    cannon("l",90); cannon("r",90);
-    later(()=>{cannon("l",70);cannon("r",70);},450);
-    later(()=>{cannon("l",60);cannon("r",60);},900);
-    every(()=>rain(8),160,2600);
+  // ---- Dr. Doom binary face: rises from the bottom, then detonates into a firework ----
+  const doom = {on:false, boom:false, t0:0, face:null, fw:0, fh:0, cells:[], hot:[], font:"", shade:null, view:null};
+  function buildDoomFace(){
+    const fh = Math.round(Math.min(H*.74, W*.95, 680));
+    const fw = Math.round(fh*.93);
+    const mc = document.createElement("canvas");
+    mc.width = fw; mc.height = fh;
+    const c = mc.getContext("2d");
+    const X = v => v*fw, Y = v => v*fh;
+    // hood: a wide dome with straight sides, like Doom's cowl
+    c.fillStyle = "#454545";
+    c.beginPath();
+    c.moveTo(X(.035), Y(1.0));
+    c.lineTo(X(.035), Y(.415));
+    c.ellipse(X(.5), Y(.415), X(.465), Y(.415), 0, Math.PI, Math.PI*2);
+    c.lineTo(X(.965), Y(1.0));
+    c.closePath();
+    c.fill();
+    // metal face plate
+    const plate = ()=>{ c.beginPath(); c.roundRect(X(.115), Y(.075), X(.77), Y(.80), X(.215)); };
+    c.fillStyle = "#d8d8d8";
+    plate(); c.fill();
+    // brow ridge
+    c.globalCompositeOperation = "source-over";
+    c.fillStyle = "#f2f2f2";
+    c.beginPath(); c.roundRect(X(.165), Y(.205), X(.67), Y(.045), X(.02)); c.fill();
+    // eye slits, pointed toward the nose
+    c.globalCompositeOperation = "destination-out";
+    const eye = m => {
+      const mx = v => m ? 1-v : v;
+      c.beginPath();
+      c.moveTo(X(mx(.175)), Y(.295));
+      c.lineTo(X(mx(.435)), Y(.375));
+      c.lineTo(X(mx(.435)), Y(.445));
+      c.lineTo(X(mx(.255)), Y(.455));
+      c.lineTo(X(mx(.175)), Y(.375));
+      c.closePath();
+      c.fill();
+    };
+    eye(false); eye(true);
+    // nose slot
+    c.beginPath(); c.roundRect(X(.452), Y(.455), X(.096), Y(.135), X(.04)); c.fill();
+    // mouth vent
+    c.beginPath(); c.roundRect(X(.225), Y(.645), X(.55), Y(.115), X(.035)); c.fill();
+    // chin vent
+    c.beginPath(); c.arc(X(.5), Y(.925), X(.085), 0, 6.283); c.fill();
+    // rivets along the brow
+    [.228,.30,.70,.772].forEach(fx=>{ c.beginPath(); c.arc(X(fx), Y(.145), X(.017), 0, 6.283); c.fill(); });
+    // grill bars in the mouth vent
+    c.globalCompositeOperation = "source-over";
+    c.fillStyle = "#ffffff";
+    [.315,.47,.625].forEach(fx=>{ c.beginPath(); c.roundRect(X(fx-.031), Y(.652), X(.062), Y(.101), X(.018)); c.fill(); });
+    // sample the mask; each solid cell becomes one green 0 or 1
+    const step = Math.max(8, fw/33);
+    const font = "700 " + Math.round(step*1.38) + "px ui-monospace, Menlo, Consolas, monospace";
+    const dat = c.getImageData(0,0,fw,fh).data;
+    const at = (x,y)=>{
+      x = Math.round(x); y = Math.round(y);
+      if(x<0||y<0||x>=fw||y>=fh) return null;
+      const o = (y*fw+x)*4;
+      return dat[o+3] > 140 ? dat[o]/255 : null;
+    };
+    const solid = (x,y)=>at(x,y) !== null;
+    const cells = [];
+    for(let y=step*.55; y<fh-step*.2; y+=step){
+      for(let x=step*.55; x<fw-step*.2; x+=step){
+        if(solid(x,y) && solid(x-step*.26,y) && solid(x+step*.26,y) && solid(x,y-step*.26) && solid(x,y+step*.26))
+          cells.push({x, y, b:at(x,y), c:Math.random()<.5?"0":"1"});
+      }
+    }
+    // brightness: lit from the middle of the mask outward
+    const ccx = fw/2, ccy = fh*.45, maxR = Math.hypot(fw/2, fh/2);
+    cells.forEach(cl=>{ cl.b = Math.max(0, Math.min(1, cl.b*.6 + (1-Math.hypot(cl.x-ccx, cl.y-ccy)/maxR)*.7 - .05)); });
+    const shade = b => b>.82?"#e8fff1": b>.66?"#b0ffc8": b>.52?"#5cff92": b>.38?"#26e862": b>.24?"#12ad46":"#0a7a31";
+    const fc = document.createElement("canvas"); fc.width=fw; fc.height=fh;
+    const f = fc.getContext("2d");
+    f.font=font; f.textAlign="center"; f.textBaseline="middle";
+    cells.forEach(cl=>{ f.fillStyle=shade(cl.b); f.shadowColor="rgba(57,255,106,.85)"; f.shadowBlur=step*.38; f.fillText(cl.c, cl.x, cl.y); });
+    doom.face=fc; doom.fw=fw; doom.fh=fh; doom.cells=cells; doom.font=font; doom.shade=shade;
+    doom.hot = cells.filter(cl=>cl.b>.5);
   }
-  function grandCelebration(){
-    stopTimers();
+  function drawDoom(now){
+    const el = now - doom.t0;
+    const RISE = 1500, HOLD = 750;
+    const e = el < RISE ? 1 - Math.pow(1 - el/RISE, 3) : 1;
+    const target = H*.46;
+    const from = H + doom.fh*.6 + 30;
+    const cy = from + (target - from)*e;
+    const s = (.92 + .08*e) * (1 + (el > RISE ? Math.sin((el-RISE)/260)*.006 : 0));
+    const a = Math.min(1, el/280);
+    doom.view = {cx:W/2, cy, s};
+    ctx2.save();
+    ctx2.globalAlpha = a;
+    ctx2.translate(W/2, cy);
+    ctx2.scale(s, s);
+    ctx2.drawImage(doom.face, -doom.fw/2, -doom.fh/2);
+    if(el > RISE*.45 && doom.cells.length){
+      // a few digits flicker bright while the face rises
+      ctx2.font = doom.font;
+      ctx2.textAlign = "center";
+      ctx2.textBaseline = "middle";
+      ctx2.fillStyle = "#eafff1";
+      ctx2.shadowColor = "rgba(120,255,160,.95)";
+      ctx2.shadowBlur = 10;
+      const list = doom.hot.length ? doom.hot : doom.cells;
+      for(let k=0; k<16; k++){
+        const cl = list[Math.floor(Math.random()*list.length)];
+        ctx2.fillText(cl.c, cl.x - doom.fw/2, cl.y - doom.fh/2);
+      }
+    }
+    ctx2.restore();
+    if(!doom.boom && el >= RISE + HOLD) doomExplode();
+  }
+  function doomExplode(){
+    if(!doom.on || doom.boom) return;
+    doom.boom = true;
+    const v = doom.view || {cx:W/2, cy:H*.46, s:1};
+    const cx = v.cx, cy = v.cy, s = v.s;
+    const fw = doom.fw, fh = doom.fh;
+    // every digit flies outward from the center of the face
+    doom.cells.forEach(cl=>{
+      const sx = cx + (cl.x - fw/2)*s;
+      const sy = cy + (cl.y - fh/2)*s;
+      const dx = sx - cx, dy = sy - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ang = Math.atan2(dy, dx) + rnd(-.18, .18);
+      const sp = rnd(6, 13) * (.55 + dist/(fh*s)*1.1);
+      spawn(sx, sy, ang, sp, {color:doom.shade(cl.b), shape:"circle", min:3, max:7, g:.16, drag:.972, decay:.0075});
+      if(Math.random() < .5)
+        spawn(sx, sy, ang + rnd(-.1,.1), sp*1.35, {colors:["#7dff9d","#c8ffd6","#ffffff"], shape:"strip", align:true, min:10, max:17, g:.12, drag:.975, decay:.01});
+    });
+    const minD = Math.min(W,H);
+    const maxR = Math.hypot(W, H)*.55;
+    burst(cx, cy, 240, {speed:minD*.045+8, g:.2, drag:.975, colors:GREENS, shape:"circle", min:4, max:9, decay:.006});
+    ringBurst(cx, cy, 110, minD*.05+9, ["#ffffff","#ffe1e1","#ff9b9b"]);
+    later(()=>ringBurst(cx, cy, 110, minD*.055+10, ["#ed1d24","#ffffff","#ffc4c4"]), 170);
+    later(()=>ringBurst(cx, cy, 90, minD*.045+8, ["#ffffff","#ff6f6f","#ed1d24"]), 340);
+    shockwave(cx, cy, maxR, "#b9ffcb", 5, 850);
+    shockwave(cx, cy, maxR*.7, "#ffffff", 3, 650);
+    if(!reducedMotion()) flash = 1;
+    doom.on = false;
+    startLoop();
+    later(grandConfetti, 260);
+  }
+  function grandConfetti(){
     $("#mandCard").classList.remove("show");
     $("#grand").classList.add("show");
     const D = 14000;
+    fountain(W*.5, 90);
+    later(()=>{ fountain(W*.32,60); fountain(W*.68,60); }, 300);
     for(let k=0;k<4;k++) later(()=>{cannon("l",120,1.1);cannon("r",120,1.1);},k*350);
     every(()=>{cannon("l",60,1);cannon("r",60,1);},900,D);
     every(()=>rain(14),120,D);
@@ -1673,19 +1866,60 @@
     later(()=>burst(W/2,H*.4,260,{speed:20,g:.25,drag:.975}),600);
     later(()=>burst(W/2,H*.4,200,{speed:15,g:.2}),1400);
   }
+
+  function mandatoryCelebration(){
+    stopTimers();
+    $("#mandCard").classList.add("show");
+    if(!reducedMotion()){
+      flash = .6;
+      shockwave(W/2, H*.5, Math.max(W,H)*.38, "#ffffff", 3, 750);
+      later(()=>{ shockwave(W/2, H*.45, Math.max(W,H)*.55, "#ff9b9b", 2, 900); fountain(W*.5, 70); }, 950);
+      startLoop();
+    }
+    cannon("l",110); cannon("r",110);
+    later(()=>{cannon("l",80);cannon("r",80);},450);
+    later(()=>{cannon("l",70);cannon("r",70);},900);
+    every(()=>rain(9),160,2800);
+  }
+  function grandCelebration(){
+    stopTimers();
+    $("#mandCard").classList.remove("show");
+    $("#grand").classList.remove("show");
+    doom.on = false; doom.boom = false;
+    if(reducedMotion()){
+      $("#grand").classList.add("show");
+      const D = 14000;
+      for(let k=0;k<4;k++) later(()=>{cannon("l",120,1.1);cannon("r",120,1.1);},k*350);
+      every(()=>{cannon("l",60,1);cannon("r",60,1);},900,D);
+      every(()=>rain(14),120,D);
+      every(()=>popBurst(rnd(W*.12,W*.88),rnd(H*.12,H*.55)),360,D);
+      later(()=>burst(W/2,H*.4,260,{speed:20,g:.25,drag:.975}),600);
+      later(()=>burst(W/2,H*.4,200,{speed:15,g:.2}),1400);
+      return;
+    }
+    buildDoomFace();
+    doom.on = true; doom.boom = false; doom.t0 = performance.now();
+    startLoop();
+  }
   function closeFloating(){
     stopTimers();
+    doom.on = false; doom.boom = false;
     $("#mandCard").classList.remove("show");
     $("#grand").classList.remove("show");
   }
   $$("[data-close]").forEach(b=>b.addEventListener("click",closeFloating));
   $("#gMore").addEventListener("click",()=>{
+    if(!reducedMotion()){ flash = .7; shockwave(W/2, H*.45, Math.max(W,H)*.5, "#ffffff", 3, 700); startLoop(); }
     for(let k=0;k<6;k++) later(()=>popBurst(rnd(W*.1,W*.9),rnd(H*.1,H*.6)),k*180);
     cannon("l",150,1.2); cannon("r",150,1.2); burst(W/2,H*.45,300,{speed:22,g:.25});
+    ringBurst(W/2, H*.45, 100, Math.min(W,H)*.05+9, ["#ffffff","#ff6f6f","#ed1d24"]);
   });
   function achClick(sel,ok,fn){
     const el=$(sel);
-    const run=()=>{ if(ok()) fn(); };
+    const run=()=>{ if(!ok()) return;
+      if(!reducedMotion()){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+      fn();
+    };
     el.addEventListener("click",run);
     el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); run(); } });
   }
@@ -1754,7 +1988,10 @@
     }
     if((n=el.closest(".ach"))){
       const ok = n.id==="achMand" ? mandDone() : allDone();
-      return ok ? [{label:"See the message again",icon:"trophy",fn:()=> n.id==="achMand" ? mandatoryCelebration() : grandCelebration()}]
+      return ok ? [{label:"See the message again",icon:"trophy",fn:()=>{
+        if(!reducedMotion()){ n.classList.remove("pop"); void n.offsetWidth; n.classList.add("pop"); }
+        n.id==="achMand" ? mandatoryCelebration() : grandCelebration();
+      }}]
                 : [{label:"Leave",icon:"exit",fn:leave}];
     }
     if((n=el.closest("[data-ctxkind]"))){
