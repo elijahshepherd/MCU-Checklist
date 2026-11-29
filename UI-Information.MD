@@ -4,7 +4,7 @@ This file is the definitive UI reference for the Marvel Marathon checklist (`ind
 
 ## Product summary
 
-A single page, backend free movie checklist for 51 films (13 Fox X-Men and 38 MCU) listed in the exact order of the source table, leading into Avengers: Doomsday. Six films are mandatory. The marathon starts Saturday, Nov 28, 2026 at 4:00 PM. All state is stored locally in the browser.
+A single page, backend free movie checklist for 51 films (13 X-Men films and 38 MCU films) listed in the exact order of the source table, leading into Avengers: Doomsday. Six films are mandatory. The marathon starts Saturday, Nov 28, 2026 at 4:00 PM. All state is stored locally in the browser.
 
 ## Page icon
 
@@ -20,7 +20,7 @@ Highest priority, never broken:
 
 Second priority:
 - Borders are avoided on standard cards. Mandatory cards carry a subtle white frame track for their bright white shimmer ring, and the only outlines are the keyboard focus outline and the temporary "show in checklist" target outline, both in the accent color.
-- No hover effects on cards, rows, links or controls. The pointer cursor is the only feedback there. The one hover reveal is the brand: hovering the logo eases the "Marvel Marathon" wordmark out beside it. It is limited to devices with a real pointer, so touch screens never depend on it.
+- No hover effects on cards, rows, links or controls. The pointer cursor is the only feedback there. The one hover reveal is the brand: when the nav has at least `56rem` of available width and a real pointer is present, hovering the logo eases the "Marvel Marathon" wordmark out beside it. It is disabled when the nav is narrower and on touch screens.
 - The brand wordmark uses the normal text color (`--text`). No saturated or decorative color is introduced by the reveal.
 - Status colors are soft and muted: soft green for success and finished, soft red for errors and destructive actions.
 
@@ -30,8 +30,8 @@ Additional rules:
 - No em dashes in any text.
 - No all caps text, no uppercase transforms, no letter spacing tricks.
 - No numbered card or section labels. Films are not numbered on screen. Their order is the order of the list.
-- Icons are filled inline SVG symbols from a sprite at the top of the body. No Unicode symbols, no emoji, no outlined icons.
-- The app has no canvas or particle effects. The brand reveal is pure CSS.
+- Interface icons are filled inline SVG symbols from a sprite at the top of the body. Universe marks are the supplied inline red Marvel SVG and the X-Men logo asset, shown larger than text-sized icons. No Unicode symbols, no emoji, no outlined icons.
+- The guide reuses clones of the real search field, filter controls, film rows, watch-status controls, mandatory shimmer frame, and progress card. p5.js animates those DOM components directly; it does not draw substitute illustrations or a canvas. The guide copy remains regular HTML text, and the p5 animation loop is disabled when `prefers-reduced-motion: reduce` is active.
 - Everything is strictly 2D.
 
 ## Color tokens
@@ -57,7 +57,7 @@ The app UI palette is gray, black, white and one accent. Green and red are reser
 ## Typography and sizing
 
 - Typeface: Instrument Sans (weights 400, 500, 600) from Google Fonts with system fallbacks.
-- Root size is `20.8px` (130 percent of 16px) and `19px` below 580px wide, so everything is sized in `rem` and reads like a 130 percent zoom without using CSS zoom.
+- Root size is `20.8px` (130 percent of 16px), scaling with a `clamp(16px, 4.7vw, 19px)` below 580px wide so narrow phones down to 320px still fit. Everything is sized in `rem`; no CSS zoom is used.
 - Page title 1.9rem, group title 1.05rem, body 0.88 to 1rem, small text 0.7 to 0.8rem.
 - Weights stay at 500 and 600. Nothing is bold for drama.
 - Controls are at least 2.4rem tall. Inputs and buttons are 3rem tall. Status buttons are 2.9rem circles.
@@ -67,7 +67,7 @@ The app UI palette is gray, black, white and one accent. Green and red are reser
 - The app is a full height column: floating nav bar on top, a scroll container (`#scroller`) below it. The nav never overlaps content because content scrolls inside its own container.
 - Content width is capped at 56rem and centered.
 - The nav is a fully rounded pill, `.8rem` from the window edges, with the brand on the left and three page links on the right. The brand is `mm-logo.svg` alone, a Marvel-red rounded tile with a white double-M mark, shown at 2rem tall. It stays about `2.5rem` wide, so the logo alone leaves the pill uncluttered. One red-and-white shine runs quickly around the rounded frame in a ShineBorder-style loop: a soft red aura carries a bright white core, and the track hugs the tile border so the whole shine stays visible. Inside the tile one slow, matte white shimmer band passes across the red, clipped to the rounded tile and held back to a low opacity so it reads as a soft sheen rather than glass. Nothing orbits the mark and no highlight sweeps across the letters. The `#still` asset variant and reduced-motion setting show the static mark.
-- The wordmark is hidden at rest on every width. On devices with a real pointer, hovering or focusing the logo eases "Marvel Marathon" out beside it in about `0.26s`, with a short offset that settles as it lands. It stays out for as long as the pointer or focus remains and only retracts on hover out or focus out, so it never times out on its own. At 580px and below inactive nav links collapse to icon only circles, and film rows drop the leading tile and the text status label. At 380px and below the active nav link is icon only too, so the logo and links fit. All nav links retain accessible names.
+- The wordmark is hidden at rest on every width. When the nav has at least `56rem` of available width and a real pointer is present, hovering or focusing the logo eases "Marvel Marathon" out beside it in about `0.26s`, with a short offset that settles as it lands. It stays out for as long as the pointer or focus remains and only retracts on hover out or focus out, so it never times out on its own. At narrower nav widths, the wordmark stays hidden even on hover; inactive nav links collapse to icon-only circles at 580px and below, and film rows drop the leading tile and text status label. At 380px and below the active nav link is icon only too, so the logo and links fit. All nav links retain accessible names.
 
 ## Pages
 
@@ -79,13 +79,13 @@ Navigation uses hash routes, each with its own content only. The last page and i
 
 ### Checklist page
 
-Guide group: five inner cards showing the three status buttons (static samples) and the Mandatory and Optional tags.
+Guide group: a collapsible Quick guide bar, closed by default to save space. Opening it reveals six tutorial cards, navigated with previous/next buttons or labeled dots. Each card pairs concise instructions with exact DOM clones of the real search field and film rows, filter controls, status-bearing film row, mandatory row and shimmer ring, progress card, or context menu. The context-menu sample is populated by the same menu renderer as the live right-click menu. p5.js animates these app components rather than drawing visual approximations. The card changes from side-by-side to stacked based on its available container width, with tighter spacing on narrow devices. The animation respects reduced-motion preferences; the explanatory copy is HTML text.
 
-Films group: a search input, two segmented filters (All, Mandatory, Optional and Both, MCU, Fox X-Men), a Hide finished toggle, a full width separator, then the film list. The count line shows "Showing X of 51". An empty message appears if nothing matches.
+Films group: a search input, two segmented filters (All, Mandatory, Optional and Both plus icon-only Marvel and X-Men filters), a Hide finished toggle, a full width separator, then the film list. The count line shows "Showing X of 51". An empty message appears if nothing matches. X-Men logo attribution is linked to Wikimedia Commons below the list.
 
 Each film row is an inner card (`--g2`) with:
 - A leading rounded tile. Star icon for mandatory films, film icon for optional ones.
-- Title, then pills for year, universe, and Mandatory or Optional. A finish date appears after the pills once finished.
+- Title, then the year, the Marvel wordmark or X-Men logo, and a Mandatory or Optional pill. A finish date appears after the pills once finished.
 - A text status label (hidden on small screens).
 - The status button.
 
@@ -138,9 +138,10 @@ Animation is kept to the minimum required by the product. The animations are:
 - The brand logo's fast ShineBorder-style red-and-white frame highlight, a lap in about 2.2 seconds, with no orbiting elements.
 - The brand logo's slow matte white shimmer inside the tile, a pass in about 5.4 seconds.
 - The brand reveal: on pointer hover or keyboard focus "Marvel Marathon" eases out beside the logo in about 0.26 seconds and retracts in about 0.2 seconds when the pointer or focus leaves.
-- There is no particle or canvas effect. The `prefers-reduced-motion` setting disables the reveal transition, so the word appears without motion.
+- The brand reveal is not a particle effect. The `prefers-reduced-motion` setting disables its transition, so the word appears without motion.
+- The guide's p5.js loop animates clones of the actual search input, filter selection, status cycle, mandatory shimmer row, and progress bar. It does not draw substitute UI. The loop stops under `prefers-reduced-motion: reduce`; guide text and component examples remain visible.
 
-The logo's frame shine and inner shimmer are the only continuous decorative motion. The wordmark reveal is the only hover animation in the app.
+The logo's frame shine and inner shimmer are the only continuous decorative motion outside the guide. The wordmark reveal is the only hover animation in the app.
 
 ## Controls
 
