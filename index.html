@@ -68,6 +68,7 @@
     .brand-logo-animated{display:none}
     .brand-logo-still{display:block}
     .brand-name{transition:none;transform:none}
+    .shimmer-motion{display:none}
   }
   .links{display:flex;gap:.35rem;flex:none}
   .links a{display:flex;align-items:center;gap:.5rem;height:2.6rem;padding:0 1rem;border-radius:999px;background:var(--g2);color:var(--muted);font-size:.82rem;font-weight:500;white-space:nowrap;text-decoration:none}
@@ -142,7 +143,9 @@
   .row[data-state="1"] .slabel{color:var(--accent)}
   .row[data-state="2"] .slabel{color:white;background:linear-gradient(90deg,white 30%,#f29b9d 80%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 
+  .row.mandatory,.mcard{position:relative;isolation:isolate}
   .row.mandatory .tile{background:var(--accent);color:var(--accent-ink)}
+  .shimmer-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
 
   .status{position:relative;width:2.9rem;height:2.9rem;border-radius:50%;border:0;padding:0;background:var(--g3);overflow:hidden;isolation:isolate;flex:none}
   .status[data-state="1"]{background:#1f2b3a}
@@ -223,6 +226,20 @@
 
         <svg width="0" height="0" style="position:absolute;overflow:hidden"
             aria-hidden="true" focusable="false">
+            <defs>
+                <filter id="cardWhiteGlow" x="-10%" y="-45%" width="120%"
+                    height="190%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="3.8"
+                        result="wideWhite" />
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="1.5"
+                        result="tightWhite" />
+                    <feMerge>
+                        <feMergeNode in="wideWhite" />
+                        <feMergeNode in="tightWhite" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+            </defs>
             <symbol id="i-film" viewBox="0 0 24 24"><path
                     d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z" /></symbol>
             <symbol id="i-star" viewBox="0 0 24 24"><path
@@ -343,7 +360,8 @@
                                         class="pill m lg">Mandatory</span><div><div
                                             class="d" style="margin-top:0">Six
                                             films you should not skip. Their
-                                            rows pulse softly.</div></div></div>
+                                            cards have a white shimmer
+                                            ring.</div></div></div>
                                 <div class="card flex"><span
                                         class="pill lg">Optional</span><div><div
                                             class="d"
@@ -717,6 +735,79 @@
   const list = $("#list");
   const fmtDate = t => new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
 
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const SHIMMER_LAYERS = [
+    [5.2, "105 895", "52.5;-947.5", 0.34],
+    [3.8, "68 932",  "34;-966",     0.66],
+    [2.6, "44 956",  "22;-978",     0.9],
+    [1.8, "24 976",  "12;-988",     1]
+  ];
+  const shimmerItems = new Map();
+  function updateShimmerItem(item){
+    const {el, paths} = item;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    if(!w || !h) return;
+    const r0 = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+    const pad = 0.5;
+    const x0 = -pad, y0 = -pad, x1 = w + pad, y1 = h + pad;
+    const bw = w + pad * 2, bh = h + pad * 2;
+    const r = Math.max(0, Math.min(r0 + pad, bw / 2, bh / 2));
+    const xm = w / 2;
+    const d = `M${xm} ${y0}H${x1 - r}A${r} ${r} 0 0 1 ${x1} ${y0 + r}V${y1 - r}A${r} ${r} 0 0 1 ${x1 - r} ${y1}H${x0 + r}A${r} ${r} 0 0 1 ${x0} ${y1 - r}V${y0 + r}A${r} ${r} 0 0 1 ${x0 + r} ${y0}Z`;
+    if(item.d === d) return;
+    item.d = d;
+    for(let k = 0; k < paths.length; k++) paths[k].setAttribute("d", d);
+  }
+  const refreshShimmers = () => shimmerItems.forEach(updateShimmerItem);
+  const shimmerRO = typeof ResizeObserver !== "undefined"
+    ? new ResizeObserver(entries=>{
+        entries.forEach(en=>{
+          const item = shimmerItems.get(en.target);
+          if(item) updateShimmerItem(item);
+        });
+      })
+    : null;
+  function attachShimmerRing(el, dur){
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "shimmer-ring");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const paths = [];
+    const makePath = (sw, op) => {
+      const p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", "M0 0H100V40H0Z");
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke", "#FFFFFF");
+      p.setAttribute("stroke-width", String(sw));
+      p.setAttribute("opacity", String(op));
+      paths.push(p);
+      return p;
+    };
+    svg.appendChild(makePath(2.2, 0.08));
+    svg.appendChild(makePath(1.1, 0.22));
+    const g = document.createElementNS(SVG_NS, "g");
+    g.setAttribute("class", "shimmer-motion");
+    g.setAttribute("stroke-linecap", "round");
+    g.setAttribute("filter", "url(#cardWhiteGlow)");
+    SHIMMER_LAYERS.forEach(([sw, dash, vals, op])=>{
+      const p = makePath(sw, op);
+      p.setAttribute("pathLength", "1000");
+      p.setAttribute("stroke-dasharray", dash);
+      const anim = document.createElementNS(SVG_NS, "animate");
+      anim.setAttribute("attributeName", "stroke-dashoffset");
+      anim.setAttribute("values", vals);
+      anim.setAttribute("dur", dur);
+      anim.setAttribute("repeatCount", "indefinite");
+      p.appendChild(anim);
+      g.appendChild(p);
+    });
+    svg.appendChild(g);
+    el.prepend(svg);
+    const item = {el, paths, d: ""};
+    shimmerItems.set(el, item);
+    if(shimmerRO) shimmerRO.observe(el);
+  }
+
   MOVIES.forEach(m=>{
     const li = document.createElement("li");
     li.className = "row" + (m.must?" mandatory":"");
@@ -737,6 +828,7 @@
         <span class="water"><span class="wave b"></span><span class="wave a"></span></span>
         <span class="done">${finIcon}</span>
       </button>`;
+    if(m.must) attachShimmerRing(li, "2.8s");
     list.appendChild(li);
   });
 
@@ -746,6 +838,7 @@
     c.className = "card flex mcard"; c.dataset.i = m.i;
     c.style.justifyContent = "space-between";
     c.innerHTML = `<div style="min-width:0"><div class="t">${esc(m.title)}</div><div class="d">${m.year}, ${m.uni==="MCU"?"MCU":"Fox X-Men"}</div></div><span class="pill lg s0">Not started</span>`;
+    attachShimmerRing(c, "2.4s");
     mandCards.appendChild(c);
   });
 
@@ -862,6 +955,7 @@
     });
     $("#empty").hidden = shown>0;
     $("#shownCount").textContent = `Showing ${shown} of ${TOTAL}`;
+    requestAnimationFrame(refreshShimmers);
   }
   function syncControls(){
     $$("[data-seg]").forEach(seg=>{
@@ -896,6 +990,7 @@
     document.title = (p === "checklist" ? "Marvel Marathon" : "MM | " + TITLES[p]);
     data.prefs.page = p;
     $("#scroller").scrollTop = data.prefs.scroll[p] || 0;
+    requestAnimationFrame(refreshShimmers);
     save();
   }
   function route(){
