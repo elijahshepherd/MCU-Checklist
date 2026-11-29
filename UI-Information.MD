@@ -8,7 +8,7 @@ A single page, backend free movie checklist for 51 films (13 Fox X-Men and 38 MC
 
 ## Page icon
 
-The page icon is `favicon.svg`, the filled checkmark badge on a flat black rounded tile. The badge is white, the tile is `--bg` black with a one third corner radius, and everything is flat with no gradient or shadow. The same badge is registered in the sprite as `i-checkmark-filled` for use inside the interface.
+The page icon is `favicon.svg`, the filled checkmark badge on a flat black rounded tile. The badge is white, the tile is `--bg` black with a one third corner radius, and everything is flat with no gradient or shadow. The same badge is the icon of the finished state, registered in the sprite as `i-checkmark-filled`.
 
 ## Design priorities
 
@@ -98,7 +98,7 @@ They stand out through the accent tile, the accent Mandatory pill, and a continu
 A 2.9rem circle that cycles on each press: not started, watching, finished, then back to not started. Every button is independent.
 - Not started: blank circle on `--g3`.
 - Watching: dark blue circle with two flat wave layers (`#aac4e3` front and `#7f9fc4` back) moving horizontally in opposite directions at 2.6s and 4.2s. The waves are clipped to the circle.
-- Finished: soft green circle with a filled, rounded corner arrow in `--ok`.
+- Finished: soft green circle with the filled checkmark badge in `--ok`.
 
 Finishing sets a timestamp. Moving back to another state removes it.
 

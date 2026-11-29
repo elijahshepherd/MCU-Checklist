@@ -143,9 +143,9 @@
   .status[data-state="2"]{background:var(--ok-bg)}
   .status .water{position:absolute;inset:0;display:none}
   .status[data-state="1"] .water{display:block}
-  .status .arrow{position:absolute;inset:0;display:none;place-items:center;color:var(--ok)}
-  .status[data-state="2"] .arrow{display:grid}
-  .status .arrow .ic{width:1.45rem;height:1.45rem}
+  .status .done{position:absolute;inset:0;display:none;place-items:center;color:var(--ok)}
+  .status[data-state="2"] .done{display:grid}
+  .status .done .ic{width:1.45rem;height:1.45rem}
   .status.static{pointer-events:none}
   .wave{position:absolute;left:0;width:200%;height:100%;background-repeat:repeat-x;background-size:50% 100%;animation:waveMove 2.6s linear infinite}
   .wave.a{top:12%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45C12.5 35 37.5 35 50 45S87.5 55 100 45V100H0Z' fill='%23aac4e3'/%3E%3C/svg%3E")}
@@ -322,9 +322,9 @@
                                             it.</div></div></div>
                                 <div class="card flex"><span
                                         class="status static"
-                                        data-state="2"><span class="arrow"><svg
+                                        data-state="2"><span class="done"><svg
                                                 class="ic"><use
-                                                    href="#i-arrow" /></svg></span></span><div><div
+                                                    href="#i-checkmark-filled" /></svg></span></span><div><div
                                             class="t">Finished</div><div
                                             class="d">You have watched it to the
                                             end.</div></div></div>
@@ -733,7 +733,7 @@
       <div class="slabel"></div>
       <button class="status" type="button">
         <span class="water"><span class="wave b"></span><span class="wave a"></span></span>
-        <span class="arrow">${icon("arrow")}</span>
+        <span class="done">${icon("checkmark-filled")}</span>
       </button>`;
     list.appendChild(li);
   });
