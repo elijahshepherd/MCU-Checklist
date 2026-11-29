@@ -98,7 +98,7 @@ Guide group: a collapsible Quick guide bar, closed by default to save space. Ope
 Films group: a search input, two segmented filters (All, Mandatory, Optional and Both plus icon-only Marvel and X-Men filters), a Hide finished toggle, a full width separator, then the film list. The count line shows "Showing X of 51". An empty message appears if nothing matches. X-Men logo attribution is linked to Wikimedia Commons below the list.
 
 Each film row is an inner card (`--g2`) with:
-- A leading rounded tile. Star icon for mandatory films, film icon for optional ones.
+- A leading rounded tile showing the film's real poster cover: a square-cropped image from `posters/NN.jpg` (200px wide JPEG, one file per film in list order). The star icon for mandatory films and film icon for optional ones remain underneath as a fallback if the poster cannot load.
 - Title, then the year, the Marvel wordmark or X-Men logo, and a Mandatory or Optional pill. A finish date appears after the pills once finished.
 - A text status label (hidden on small screens).
 - The status button.
@@ -107,7 +107,7 @@ Each film row is an inner card (`--g2`) with:
 
 The six mandatory films are Avengers: Endgame, Doctor Strange in the Multiverse of Madness, Deadpool & Wolverine, Captain America: Brave New World, Thunderbolts*, and The Fantastic Four: First Steps.
 
-They stand out through the accent tile, the accent Mandatory pill, and a continuous ShineBorder-style bright white (`#FFFFFF`) SVG shimmer ring around the rounded border of each mandatory card (both on checklist film rows and on the mandatory film cards on the Progress page). Just like the brand logo's frame shine, a subtle white track hugs the card border while a layered bright white glow and hot white core chase smoothly around the perimeter. When `prefers-reduced-motion: reduce` is active, the moving shine is hidden and only the quiet white frame edge remains.
+They stand out through an accent-colored frame around the poster tile (the accent tile background shows as a border since the poster is inset), the accent Mandatory pill, and a continuous ShineBorder-style bright white (`#FFFFFF`) SVG shimmer ring around the rounded border of each mandatory card (both on checklist film rows and on the mandatory film cards on the Progress page). Just like the brand logo's frame shine, a subtle white track hugs the card border while a layered bright white glow and hot white core chase smoothly around the perimeter. When `prefers-reduced-motion: reduce` is active, the moving shine is hidden and only the quiet white frame edge remains.
 
 ### Status button
 
@@ -123,7 +123,7 @@ Finishing sets a timestamp. Moving back to another state removes it.
 - Overview: four stat cards (Finished, Watching, Not started, Complete).
 - Completion: four cards, each with a label, a count, and a rounded bar. Bars never snap. A requestAnimationFrame loop eases each bar toward its target with an exponential approach, so speed is proportional to the remaining distance. Larger changes move faster and smaller changes move slower.
 - Mandatory films: six cards with the title, year, universe and a status pill.
-- Achievements: two cards (Mandatory films and Entire list). The tile turns to the accent when earned. Earned cards replay their message when selected.
+- Achievements: two cards (Mandatory films and Entire list). The tile turns to the accent when earned. An earned card gets a slow breathing accent glow, a white highlight that sweeps across it in about 3.8 seconds, and a gently rocking trophy icon. The moment a card is earned it plays one bounce and the tile pops into place; selecting an earned card replays that bounce and its message. Unearned cards stay inert.
 
 ### Data page
 
@@ -149,10 +149,12 @@ Typography follows the standard scale: document title 1.35rem, section headings 
 ## Celebrations
 
 These run automatically when the condition becomes true by changing a status.
-- All six mandatory films finished: a confetti cannon burst from both sides, a short confetti rain, and a centered card with a short congratulatory message and a Continue button.
-- All 51 films finished: a much larger sequence for about 14 seconds with repeated side cannons, continuous rain, circle bursts, and two large center bursts. A larger centered card fades in with a congratulatory message and four nested stat cards that fade in one after another. A More confetti button adds more bursts.
-- If the final click completes both conditions at once, only the larger celebration plays.
-- Confetti colors come only from the accent range (pastel Marvel red), soft green, white and gray. No shadows or glows are drawn.
+- All six mandatory films finished: a white screen flash, an expanding shockwave ring, a confetti cannon burst from both sides, a short confetti rain, and a centered card with a short congratulatory message and a Continue button. A second ring and a fountain of confetti from the bottom center follow about a second later.
+- All 51 films finished: first a large Dr. Doom face built from green 0s and 1s rises from the bottom of the screen in 1.5 seconds. The digits are drawn from a procedurally built mask: a domed hood, a rounded face plate, angled eye slits, a nose slot, a vented mouth with grill bars, brow rivets and a chin vent. Brightness is a green ladder from deep green at the edges to pale mint in the middle, and a handful of digits flicker brighter while the face holds. After about 750 ms the face detonates: every digit flies outward as a particle, a green core burst and three expanding rings of white and red confetti follow, two shockwave rings expand and the screen flashes white. Only then does the confetti phase begin: a fountain from the bottom center, repeated side cannons, continuous rain, circle bursts and two large center bursts for about 14 seconds. A larger centered card fades in with a congratulatory message and four nested stat cards that fade in one after another. A More confetti button adds more bursts, a ring and another flash.
+- If the final click completes both conditions at once, only the larger celebration plays. The finale is queued so that a smaller celebration starting moments earlier cannot cancel it.
+- Each selected replay runs the whole sequence again from the start, including the Dr. Doom face for the larger celebration.
+- Confetti colors are white and many shades of red, from near-white through pale pinks to deep crimson. The Dr. Doom face and its firework are the only green in the celebrations.
+- Under `prefers-reduced-motion: reduce` the larger celebration skips the Doom face, the shockwaves and the flash, and goes straight to the confetti with the card visible.
 - The celebration cards are solid, rounded, have no backdrop, and can be closed with the close button, the footer button, or Escape.
 
 ## Animation inventory
@@ -165,6 +167,9 @@ Animation is kept to the minimum required by the product. The animations are:
 - Confetti.
 - A short fade and rise when a celebration or confirmation card appears.
 - Staggered fade of the four stat cards in the large celebration.
+- The earned achievement card's breathing accent glow, white sweep and rocking trophy icon, plus the one-shot bounce and tile pop when a card is earned or replayed.
+- The Dr. Doom binary face rising, holding with flickering digits, and exploding into a firework before the confetti.
+- Expanding shockwave rings and the white screen flash in the celebrations.
 - The brand logo's fast ShineBorder-style red-and-white frame highlight, a lap in about 2.2 seconds, with no orbiting elements.
 - The brand logo's slow matte white shimmer inside the tile, a pass in about 5.4 seconds.
 - The brand reveal: on pointer hover or keyboard focus "Marvel Marathon" eases out beside the logo in about 0.26 seconds and retracts in about 0.2 seconds when the pointer or focus leaves.
