@@ -10,6 +10,15 @@ A single page, backend free movie checklist for 51 films (13 X-Men films and 38 
 
 `404.html` provides a standalone page for missing paths, using the same dark surfaces, rounded cards, typography and accent color as the checklist. It explains that the page does not exist and offers a Back home link. The link also supports the GitHub Pages project path. The hosting server must be configured to serve `404.html` for missing paths.
 
+The app itself also has a built in not found view, so a bad link never falls back to a saved page. The rules below are applied on first load, on `hashchange`, on `popstate`, and on `pageshow`, so the view appears every time the address is read, not only once.
+
+- Valid addresses are `/` or `/index.html` on any host, plus the GitHub Pages project root `/MCU-Checklist/` and `/MCU-Checklist/index.html`, and the local `index.html` file. Repeated slashes and dot segments are resolved first, so `/a/../index.html` counts as the index file, while `/index.html/` does not.
+- Any other path shows the not found view. When such a path also carries a valid hash, the address bar is repaired to the real index path and that page opens, so a stray path can never trap the visitor.
+- A missing hash (`/`) opens the last saved page and writes it back to the address bar. Any hash that is not `checklist`, `progress`, `data` or `legal` shows the not found view and is left untouched in the address bar, so the link stays shareable and reloading shows the same 404. Matching is case sensitive and percent decoding is applied once.
+- The view shows an accent `404` pill, the heading Page not found, the explanation, the rejected address, and a Back home button. The nav has no active link, the title is `MM | Page not found`, scroll resets to the top, and the page is not stored as the saved page.
+- A near miss such as `#progres`, `#Progress`, `#/data` or `#legal/` also shows the 404, with a short Did you mean link to the page that was almost requested. Typo matching never redirects on its own.
+- The custom context menu offers Back to checklist and Retry this link inside the view.
+
 ## Page icon
 
 The page icon is `favicon.svg`, the static MM mark from `mm-logo.svg` on a flat Marvel red rounded tile. The tile is `#ED1D24` with a white double M, flat with no gradient, shadow, glow, shine or animation, so it stays legible at tab size. It uses the same M path as `mm-logo.svg`, set on a square 64 viewBox so the wide brand tile fits the square tab icon. The filled checkmark badge is no longer the page icon. It remains the icon of the finished state, registered in the sprite as `i-checkmark-filled`.
