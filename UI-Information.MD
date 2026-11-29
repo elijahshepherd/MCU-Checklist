@@ -98,7 +98,7 @@ They stand out through the accent tile, the accent Mandatory pill, and a continu
 A 2.9rem circle that cycles on each press: not started, watching, finished, then back to not started. Every button is independent.
 - Not started: blank circle on `--g3`.
 - Watching: dark blue circle with two flat wave layers (`#aac4e3` front and `#7f9fc4` back) moving horizontally in opposite directions at 2.6s and 4.2s. The waves are clipped to the circle.
-- Finished: soft green circle with the filled checkmark badge in `--ok`.
+- Finished: soft green circle with the filled checkmark badge in `--ok`. The badge appears at once. When a film becomes finished, the check draws in inside the badge from left to right, hops up once, settles back down, and then stays still. The check is the button background color showing through the badge, so the badge and its check are drawn as separate parts on the finished button.
 
 Finishing sets a timestamp. Moving back to another state removes it.
 
@@ -128,6 +128,7 @@ These run automatically when the condition becomes true by changing a status.
 Animation is kept to the minimum required by the product. The only animations are:
 - The mandatory row pulse.
 - The watching wave.
+- The finished check drawing in and settling when a film becomes finished.
 - Progress bar easing.
 - Confetti.
 - A short fade and rise when a celebration or confirmation card appears.
