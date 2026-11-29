@@ -1,50 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" role="img" aria-labelledby="logo-title">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="114 110 972 604" width="972" height="604" role="img" aria-labelledby="logo-title">
   <title id="logo-title">Marvel Marathon</title>
   <style>
     @media (prefers-reduced-motion: reduce) {
-      .motion, .sparks { display: none; }
+      .motion { display: none; }
     }
     /* The #still fragment is used by the page's static logo variant. */
-    #still:target ~ .motion, #still:target ~ .sparks { display: none; }
+    #still:target ~ .motion { display: none; }
   </style>
   <defs>
     <path id="m" d="M0 42 Q0 0 42 0 H74 C87 0 92 5 98 18 L160 150 Q180 193 200 150 L262 18 C268 5 273 0 286 0 H318 Q360 0 360 42 V390 Q360 432 318 432 H310 Q268 432 268 390 V167 C268 140 265 125 252 151 L200 261 Q180 304 160 261 L108 151 C95 125 92 140 92 167 V390 Q92 432 50 432 H42 Q0 432 0 390 Z"/>
-    <!-- The rounded perimeter sits just outside the red tile. -->
-    <path id="orbit" d="M210 135 H990 A60 60 0 0 1 1050 195 V625 A60 60 0 0 1 990 685 H210 A60 60 0 0 1 150 625 V195 A60 60 0 0 1 210 135 Z" fill="none"/>
-    <!-- A jagged white-hot strike that leads the perimeter glow. -->
-    <path id="boltMain" d="M-88 0 L-74 -8 L-63 5 L-50 -11 L-39 7 L-27 -5 L-14 9 L-3 -12 L10 4 L23 -8 L36 8 L49 -13 L63 4 L76 -7 L88 0" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="boltBranchA" d="M-50 -11 L-44 -25 L-31 -33 L-26 -45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="boltBranchB" d="M10 4 L19 18 L34 26 L39 40" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path id="boltBranchC" d="M49 -13 L59 -26 L72 -32" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <radialGradient id="hotHalo">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
-      <stop offset="25%" stop-color="#FFFFFF" stop-opacity="0.82"/>
-      <stop offset="58%" stop-color="#ED1D24" stop-opacity="0.5"/>
-      <stop offset="100%" stop-color="#ED1D24" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="redGlow" x="-100%" y="-100%" width="300%" height="300%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blurredRed"/>
+    <!-- Rounded track hugging the red tile border. Length is 2782 units. -->
+    <path id="orbit" d="M208 143 H992 A62 62 0 0 1 1054 205 V617 A62 62 0 0 1 992 679 H208 A62 62 0 0 1 146 617 V205 A62 62 0 0 1 208 143 Z" fill="none"/>
+    <filter id="redGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blurredRed"/>
       <feMerge>
         <feMergeNode in="blurredRed"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
-    <filter id="whiteGlow" x="-100%" y="-100%" width="300%" height="300%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blurredWhite"/>
+    <filter id="whiteGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blurredWhite"/>
       <feMerge>
         <feMergeNode in="blurredWhite"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
-    <filter id="sparkGlow" x="-120%" y="-120%" width="340%" height="340%">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="sparkAura"/>
-      <feFlood flood-color="#ED1D24" result="red"/>
-      <feComposite in="red" in2="sparkAura" operator="in" result="redSparkAura"/>
-      <feMerge>
-        <feMergeNode in="redSparkAura"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+    <!-- Keeps the inner shimmer inside the rounded tile. -->
+    <clipPath id="tileClip">
+      <rect x="170" y="155" width="860" height="512" rx="38"/>
+    </clipPath>
+    <!-- Soft matte band used by the shimmer. -->
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.34" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="0.66" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
   </defs>
 
   <!-- Empty target for the static image variant. -->
@@ -57,202 +49,35 @@
     <use href="#m" transform="translate(630 195)"/>
   </g>
 
-  <!-- Quiet rounded edge with one ShineBorder-style red/white highlight in motion. -->
-  <g class="frame-base">
-    <use href="#orbit" stroke="#ED1D24" stroke-width="4" opacity="0.2"/>
-    <use href="#orbit" stroke="#FFFFFF" stroke-width="1.8" opacity="0.12"/>
-  </g>
-  <g class="motion frame-shine">
-    <use href="#orbit" stroke="#ED1D24" stroke-width="17" stroke-dasharray="190 2607" opacity="0.58" filter="url(#redGlow)">
-      <animate attributeName="stroke-dashoffset" values="0;-2797" dur="0.62s" repeatCount="indefinite"/>
-    </use>
-    <use href="#orbit" stroke="#FFFFFF" stroke-width="4.5" stroke-dasharray="85 2712" opacity="0.98" filter="url(#whiteGlow)">
-      <animate attributeName="stroke-dashoffset" values="0;-2797" dur="0.62s" begin="-0.02s" repeatCount="indefinite"/>
-    </use>
-  </g>
-
-  <!-- One fast, white-hot lightning strike circles the mark. -->
-  <g class="motion lightning">
-    <animateMotion dur="0.62s" repeatCount="indefinite" rotate="auto"><mpath href="#orbit"/></animateMotion>
-    <circle cx="70" cy="0" r="42" fill="url(#hotHalo)"/>
-    <g filter="url(#redGlow)" opacity="0.94">
-      <use href="#boltMain" stroke="#ED1D24" stroke-width="22"/>
-      <use href="#boltBranchA" stroke="#ED1D24" stroke-width="14"/>
-      <use href="#boltBranchB" stroke="#ED1D24" stroke-width="14"/>
-      <use href="#boltBranchC" stroke="#ED1D24" stroke-width="11"/>
-    </g>
-    <g filter="url(#whiteGlow)">
-      <use href="#boltMain" stroke="#FFFFFF" stroke-width="5.5"/>
-      <use href="#boltBranchA" stroke="#FFFFFF" stroke-width="3.5"/>
-      <use href="#boltBranchB" stroke="#FFFFFF" stroke-width="3.5"/>
-      <use href="#boltBranchC" stroke="#FFFFFF" stroke-width="2.8"/>
+  <!-- One slow, matte shimmer that passes inside the tile. -->
+  <g class="motion" clip-path="url(#tileClip)">
+    <g transform="rotate(18 600 411)">
+      <rect x="-1150" y="-120" width="2300" height="1060" fill="url(#sheen)">
+        <animate attributeName="x" values="-1150;2300" dur="5.4s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="-1150" y="-120" width="2300" height="1060" fill="url(#sheen)" opacity="0.6">
+        <animate attributeName="x" values="-1150;2300" dur="5.4s" begin="-2.7s" repeatCount="indefinite"/>
+      </rect>
     </g>
   </g>
 
-  <!-- Frequent red sparks with white-hot cores fly outward from the strike. -->
-  <g class="sparks">
-    <animateMotion dur="0.62s" repeatCount="indefinite" rotate="auto"><mpath href="#orbit"/></animateMotion>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.41s" begin="-0.34s" repeatCount="indefinite" rotate="auto"><path d="M-12.3 0.3 Q-6.6 -37.5 -9.5 -56.1"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.41s" begin="-0.34s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.29s" begin="-0.36s" repeatCount="indefinite" rotate="auto"><path d="M11.0 -0.1 Q20.7 -41.0 27.2 -72.0"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.29s" begin="-0.36s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.36s" begin="-0.31s" repeatCount="indefinite" rotate="auto"><path d="M22.1 0.5 Q14.9 -23.4 6.0 -55.6"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.36s" begin="-0.31s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.35s" begin="-0.01s" repeatCount="indefinite" rotate="auto"><path d="M43.7 0.9 Q52.3 -27.2 52.0 -69.3"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.35s" begin="-0.01s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.37s" begin="0.00s" repeatCount="indefinite" rotate="auto"><path d="M63.7 0.8 Q52.6 -22.2 50.2 -40.1"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.37s" begin="0.00s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.45s" begin="-0.24s" repeatCount="indefinite" rotate="auto"><path d="M23.9 -0.9 Q24.1 -47.1 13.7 -72.8"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.45s" begin="-0.24s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.46s" begin="-0.30s" repeatCount="indefinite" rotate="auto"><path d="M-69.3 -0.5 Q-68.9 -28.4 -64.1 -69.9"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.46s" begin="-0.30s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.39s" begin="-0.40s" repeatCount="indefinite" rotate="auto"><path d="M52.9 -0.0 Q42.6 -22.7 43.1 -46.2"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.39s" begin="-0.40s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.41s" begin="-0.25s" repeatCount="indefinite" rotate="auto"><path d="M72.2 -0.1 Q57.9 -28.4 58.5 -70.6"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.41s" begin="-0.25s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.38s" begin="-0.27s" repeatCount="indefinite" rotate="auto"><path d="M75.3 0.7 Q89.7 -42.9 90.3 -66.8"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.38s" begin="-0.27s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.44s" begin="-0.09s" repeatCount="indefinite" rotate="auto"><path d="M42.0 -1.9 Q46.7 -23.6 43.2 -51.4"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.44s" begin="-0.09s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.36s" begin="-0.39s" repeatCount="indefinite" rotate="auto"><path d="M-6.0 0.2 Q-6.6 -41.4 -15.0 -61.2"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.36s" begin="-0.39s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.32s" begin="-0.25s" repeatCount="indefinite" rotate="auto"><path d="M15.2 1.2 Q10.6 -28.0 -0.2 -50.0"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.32s" begin="-0.25s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.45s" begin="-0.34s" repeatCount="indefinite" rotate="auto"><path d="M41.9 1.4 Q27.2 -12.9 19.7 -36.1"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.45s" begin="-0.34s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.32s" begin="-0.31s" repeatCount="indefinite" rotate="auto"><path d="M44.5 0.2 Q33.7 -32.0 35.7 -51.3"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.32s" begin="-0.31s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.35s" begin="-0.18s" repeatCount="indefinite" rotate="auto"><path d="M-25.5 -1.4 Q-22.4 -19.3 -31.1 -47.2"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.35s" begin="-0.18s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.33s" begin="-0.12s" repeatCount="indefinite" rotate="auto"><path d="M1.5 -2.0 Q11.3 -23.6 16.0 -49.9"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.33s" begin="-0.12s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
-    <g class="spark" filter="url(#sparkGlow)">
-      <animateMotion dur="0.46s" begin="-0.28s" repeatCount="indefinite" rotate="auto"><path d="M-28.0 1.5 Q-29.6 -13.6 -42.9 -32.7"/></animateMotion>
-      <animate attributeName="opacity" values="0;1;0.72;0" keyTimes="0;0.12;0.58;1" dur="0.46s" begin="-0.28s" repeatCount="indefinite"/>
-      <path d="M2 0 L-22 -1" fill="none" stroke="#ED1D24" stroke-width="7" stroke-linecap="round"/>
-      <path d="M2 0 L-18 -1" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M-4 -1 L-9 -6 M-5 0 L-11 5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
-      <circle r="4.1" fill="#ED1D24"/>
-      <circle r="2.2" fill="#FFFFFF"/>
-    </g>
+  <!-- Quiet red edge that the shine travels along. -->
+  <use href="#orbit" stroke="#ED1D24" stroke-width="4" opacity="0.3"/>
+  <use href="#orbit" stroke="#FFFFFF" stroke-width="1.6" opacity="0.12"/>
+
+  <!-- One red-and-white shine that chases quickly around the rounded frame. -->
+  <g class="motion" stroke-linecap="round">
+    <use href="#orbit" stroke="#ED1D24" stroke-width="42" stroke-dasharray="260 2522" opacity="0.24" filter="url(#redGlow)">
+      <animate attributeName="stroke-dashoffset" values="0;-2782" dur="2.2s" repeatCount="indefinite"/>
+    </use>
+    <use href="#orbit" stroke="#ED1D24" stroke-width="34" stroke-dasharray="170 2612" opacity="0.58" filter="url(#redGlow)">
+      <animate attributeName="stroke-dashoffset" values="0;-2782" dur="2.2s" repeatCount="indefinite"/>
+    </use>
+    <use href="#orbit" stroke="#FFFFFF" stroke-width="24" stroke-dasharray="120 2662" opacity="0.55" filter="url(#whiteGlow)">
+      <animate attributeName="stroke-dashoffset" values="0;-2782" dur="2.2s" repeatCount="indefinite"/>
+    </use>
+    <use href="#orbit" stroke="#FFFFFF" stroke-width="16" stroke-dasharray="66 2716" opacity="1" filter="url(#whiteGlow)">
+      <animate attributeName="stroke-dashoffset" values="0;-2782" dur="2.2s" repeatCount="indefinite"/>
+    </use>
   </g>
 </svg>
