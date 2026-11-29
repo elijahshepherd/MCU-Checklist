@@ -48,9 +48,14 @@
 
   #app{height:100dvh;display:flex;flex-direction:column;padding:.8rem .8rem 0}
   .nav-wrap{flex:none;display:flex;justify-content:center;padding-bottom:.8rem}
-  .nav{width:100%;max-width:56rem;background:var(--g1);border-radius:999px;padding:.45rem .45rem .45rem .55rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  .nav{box-sizing:border-box;width:100%;max-width:56rem;background:var(--g1);border-radius:999px;padding:.45rem .45rem .45rem .55rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
   .brand{display:flex;align-items:center;gap:.65rem;min-width:0;font-weight:600;font-size:.95rem;white-space:nowrap;color:var(--text);text-decoration:none}
-  .brand .tile{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+  .brand-logo{height:2rem;width:auto;display:block;flex:none}
+  .brand-logo-still{display:none}
+  @media (prefers-reduced-motion:reduce){
+    .brand-logo-animated{display:none}
+    .brand-logo-still{display:block}
+  }
   .links{display:flex;gap:.35rem;flex:none}
   .links a{display:flex;align-items:center;gap:.5rem;height:2.6rem;padding:0 1rem;border-radius:999px;background:var(--g2);color:var(--muted);font-size:.82rem;font-weight:500;white-space:nowrap;text-decoration:none}
   .links a.on{background:var(--accent);color:var(--accent-ink)}
@@ -187,7 +192,7 @@
 
   #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200}
 
-  @media (max-width:760px){
+  @media (max-width:800px){
     .brand span{display:none}
   }
   @media (max-width:580px){
@@ -198,6 +203,10 @@
     .row .tile{display:none}
     .slabel{display:none}
     .toggle{margin-left:0}
+  }
+  @media (max-width:380px){
+    .links a.on span{display:none}
+    .links a.on{padding:0;width:2.6rem;justify-content:center}
   }
 </style>
     </head>
@@ -261,19 +270,23 @@
         <div id="app">
             <header class="nav-wrap">
                 <nav class="nav" aria-label="Main">
-                    <a class="brand" href="#checklist" draggable="false">
-                        <span class="tile"><svg class="ic"><use
-                                    href="#i-film" /></svg></span>
+                    <a class="brand" href="#checklist"
+                        aria-label="Marvel Marathon, go to checklist" draggable="false">
+                        <!-- Use the still fragment when reduced motion is requested. -->
+                        <img class="brand-logo brand-logo-animated" src="mm-logo.svg"
+                            alt="" draggable="false">
+                        <img class="brand-logo brand-logo-still" src="mm-logo.svg#still"
+                            alt="" draggable="false">
                         <span>Marvel Marathon</span>
                     </a>
                     <div class="links">
-                        <a href="#checklist" data-link="checklist"
+                        <a href="#checklist" data-link="checklist" aria-label="Checklist"
                             draggable="false"><svg class="ic"><use
                                     href="#i-list" /></svg><span>Checklist</span></a>
-                        <a href="#progress" data-link="progress"
+                        <a href="#progress" data-link="progress" aria-label="Progress"
                             draggable="false"><svg class="ic"><use
                                     href="#i-chart" /></svg><span>Progress</span></a>
-                        <a href="#data" data-link="data" draggable="false"><svg
+                        <a href="#data" data-link="data" aria-label="Data" draggable="false"><svg
                                 class="ic"><use
                                     href="#i-stack" /></svg><span>Data</span></a>
                     </div>

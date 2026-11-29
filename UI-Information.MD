@@ -50,7 +50,7 @@ Additional rules:
 | `--ok` / `--ok-bg` | `#9fd0aa` / `#1f2e24` | Success and finished |
 | `--bad` / `--bad-bg` | `#e3a8a8` / `#352424` | Errors and reset |
 
-The palette is gray, black, white and one accent. Green and red appear only for meaningful state.
+The palette is gray, black, white and one accent. Green and red appear only for meaningful state. The MM brand logo is an exception, retaining its own warm amber and copper colors.
 
 ## Typography and sizing
 
@@ -64,8 +64,8 @@ The palette is gray, black, white and one accent. Green and red appear only for 
 
 - The app is a full height column: floating nav bar on top, a scroll container (`#scroller`) below it. The nav never overlaps content because content scrolls inside its own container.
 - Content width is capped at 56rem and centered.
-- The nav is a fully rounded pill, `.8rem` from the window edges, with a brand tile on the left and three page links on the right.
-- Under 760px the brand text is hidden. Under 580px inactive nav links collapse to icon only circles, and film rows drop the leading tile and the text status label.
+- The nav is a fully rounded pill, `.8rem` from the window edges, with the brand logo on the left and three page links on the right. The brand logo is `mm-logo.svg`, a rounded two-tone MM mark on a transparent background with no tile, shown at 2rem tall next to the "Marvel Marathon" text. A gentle highlight sweeps across the letters; it is disabled for reduced motion.
+- At 800px and below the brand text is hidden. At 580px and below inactive nav links collapse to icon only circles, and film rows drop the leading tile and the text status label. At 380px and below the active nav link is icon only too, so the logo and links fit. All nav links retain accessible names.
 
 ## Pages
 
