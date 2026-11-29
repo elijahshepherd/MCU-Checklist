@@ -6,6 +6,10 @@ This file is the definitive UI reference for the Marvel Marathon checklist (`ind
 
 A single page, backend free movie checklist for 51 films (13 Fox X-Men and 38 MCU) listed in the exact order of the source table, leading into Avengers: Doomsday. Six films are mandatory. The marathon starts Saturday, Nov 28, 2026 at 4:00 PM. All state is stored locally in the browser.
 
+## Page icon
+
+The page icon is `favicon.svg`, the filled checkmark badge on a flat black rounded tile. The badge is white, the tile is `--bg` black with a one third corner radius, and everything is flat with no gradient or shadow. The same badge is registered in the sprite as `i-checkmark-filled` for use inside the interface.
+
 ## Design priorities
 
 Highest priority, never broken:
