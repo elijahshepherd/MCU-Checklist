@@ -6,6 +6,10 @@ This file is the definitive UI reference for the Marvel Marathon checklist (`ind
 
 A single page, backend free movie checklist for 51 films (13 X-Men films and 38 MCU films) listed in the exact order of the source table, leading into Avengers: Doomsday. Six films are mandatory. The marathon starts Saturday, Nov 28, 2026 at 4:00 PM. All state is stored locally in the browser.
 
+## Not found page
+
+`404.html` provides a standalone page for missing paths, using the same dark surfaces, rounded cards, typography and accent color as the checklist. It explains that the page does not exist and offers a Back home link. The link also supports the GitHub Pages project path. The hosting server must be configured to serve `404.html` for missing paths.
+
 ## Page icon
 
 The page icon is `favicon.svg`, the static MM mark from `mm-logo.svg` on a flat Marvel red rounded tile. The tile is `#ED1D24` with a white double M, flat with no gradient, shadow, glow, shine or animation, so it stays legible at tab size. It uses the same M path as `mm-logo.svg`, set on a square 64 viewBox so the wide brand tile fits the square tab icon. The filled checkmark badge is no longer the page icon. It remains the icon of the finished state, registered in the sprite as `i-checkmark-filled`.
