@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found | Marvel Marathon</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -25,12 +27,19 @@
     :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   </style>
   <script>
-    // GitHub Pages project sites live below the repository name, not the domain root.
-    if (location.hostname.endsWith('.github.io') && /^\/MCU-Checklist(?:\/|$)/i.test(location.pathname)) {
+    // Work out the real home address: project sites sit below the repository
+    // name, and the local file copy opens index.html from the same folder.
+    (function () {
+      var home = '/';
+      if (location.protocol === 'file:') {
+        home = './index.html';
+      } else if (location.hostname.endsWith('.github.io') && /^\/MCU-Checklist(?:\/|$)/i.test(location.pathname)) {
+        home = '/MCU-Checklist/';
+      }
       document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('[data-home]').forEach(function (link) { link.href = '/MCU-Checklist/'; });
+        document.querySelectorAll('[data-home]').forEach(function (link) { link.href = home; });
       });
-    }
+    })();
   </script>
 </head>
 <body>

@@ -86,6 +86,8 @@
   #scroller::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:999px}
   .page{max-width:56rem;margin:0 auto;padding:.2rem 0 3rem;display:flex;flex-direction:column;gap:1rem}
   [data-view]{display:flex;flex-direction:column;gap:1rem}
+  /* A page that is not current must stay fully removed from layout. */
+  [data-view][hidden]{display:none}
 
   .head{padding:.6rem .4rem .2rem}
   .head h1{font-size:1.9rem;font-weight:600;letter-spacing:-.01em;line-height:1.15}
@@ -236,6 +238,17 @@
     .guide-dot,.guide-copy.enter,.guide-content.expand,.guide-demo .row,.guide-demo .ctx.guide-menu{transition:none;animation:none}
   }
   .empty{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 1rem}
+
+  /* Not found view. Mirrors 404.html inside the app. */
+  .notfound-group{width:min(100%,32rem);margin:2rem auto 0}
+  .notfound-card{padding:clamp(1.5rem,5vw,2.5rem);text-align:center}
+  .notfound-card h1{margin:1rem 0 0;font-size:clamp(1.6rem,5vw,1.9rem);line-height:1.15;font-weight:600}
+  .notfound-card p{margin:.7rem auto 0;max-width:24rem;color:var(--muted);font-size:.88rem;line-height:1.5}
+  .notfound-attempt{margin:.9rem auto 0;max-width:24rem;color:var(--muted);font-size:.78rem;line-height:1.5;overflow-wrap:anywhere}
+  .notfound-suggest{margin:.55rem auto 0;max-width:24rem;font-size:.82rem;line-height:1.5}
+  .notfound-suggest a{color:var(--accent);text-decoration:underline;text-decoration-color:#7a4a4b;text-underline-offset:.16em}
+  .notfound-actions{margin-top:1.5rem;justify-content:center}
+  .notfound-actions .btn{text-decoration:none}
 
   /* Legal document. Text only, with no icons or decorative elements. */
   .legal-doc{background:var(--g1);border-radius:1.6rem;padding:1.5rem 1.6rem 1.7rem}
@@ -881,6 +894,19 @@
                         </article>
                     </section>
 
+                    <section data-view="404" hidden aria-labelledby="notfound-title">
+                        <div class="group notfound-group">
+                            <div class="card notfound-card">
+                                <span class="pill s1">404</span>
+                                <h1 id="notfound-title" tabindex="-1">Page not found</h1>
+                                <p>This page does not exist or may have been moved. Let's get you back to your marathon.</p>
+                                <p class="notfound-attempt" id="notfound-attempt" hidden></p>
+                                <p class="notfound-suggest" id="notfound-suggest" hidden>Did you mean <a id="notfound-suggest-link" href="#checklist">Checklist</a>?</p>
+                                <div class="actions notfound-actions"><a class="btn primary" href="#checklist" id="notfound-home">Back home</a></div>
+                            </div>
+                        </div>
+                    </section>
+
                 </div>
             </main>
         </div>
@@ -981,6 +1007,8 @@
   const LABELS = ["Not started","Watching","Finished"];
   const PAGES = ["checklist","progress","data","legal"];
   const TITLES = {checklist:"Checklist",progress:"Progress",data:"Data",legal:"Legal"};
+  const NOT_FOUND = "404";
+  const NOT_FOUND_TITLE = "MM | Page not found";
   const SHORT = "MM";
   const KEY = "marvel-marathon-data-v2";
   const OLD_KEY = "marvel-marathon-v1";
@@ -1296,8 +1324,154 @@
   });
 
   let current = null, targetTimer = null;
+  function safeDecode(s){
+    try{ return decodeURIComponent(s); }catch(e){ return null; }
+  }
+  // Small edit distance, used only to hint at a page the visitor nearly typed.
+  function distance(a,b){
+    const prev = new Array(b.length+1);
+    for(let j=0;j<=b.length;j++) prev[j] = j;
+    for(let i=1;i<=a.length;i++){
+      let diag = prev[0]; prev[0] = i;
+      for(let j=1;j<=b.length;j++){
+        const tmp = prev[j];
+        prev[j] = Math.min(prev[j]+1, prev[j-1]+1, diag + (a[i-1]===b[j-1]?0:1));
+        diag = tmp;
+      }
+    }
+    return prev[b.length];
+  }
+  function suggestPage(raw){
+    const d = safeDecode(raw.replace(/^#/,""));
+    if(d === null || d === "") return null;
+    const tidy = s => s.trim().toLowerCase().replace(/^[#/]+/,"").replace(/[?#].*$/,"").replace(/\s+/g,"").replace(/\/+$/,"");
+    const candidates = [tidy(d)];
+    const last = tidy(d).split("/").filter(Boolean).pop();
+    if(last) candidates.push(last);
+    for(const c of candidates){
+      const hit = PAGES.find(p=>p===c);
+      if(hit && d !== hit) return hit;
+    }
+    let best = null, bestGap = 3;
+    for(const c of candidates){
+      if(!c || c.length > 14) continue;
+      for(const p of PAGES){
+        if(p === c) continue;
+        const gap = distance(c,p);
+        if(gap < bestGap){ bestGap = gap; best = p; }
+      }
+    }
+    return bestGap <= 2 ? best : null;
+  }
+  function normalizedPath(){
+    let p = location.pathname || "/";
+    const d = safeDecode(p);
+    if(d === null) return null;
+    p = d.replace(/\/{2,}/g, "/");
+    const hadTrailingSlash = p.length > 1 && p.endsWith("/");
+    // Resolve dot segments so /a/../index.html counts as /index.html.
+    const parts = p.split("/");
+    const out = [];
+    for(const seg of parts){
+      if(seg === "" || seg === ".") continue;
+      if(seg === ".."){ out.pop(); continue; }
+      out.push(seg);
+    }
+    p = "/" + out.join("/");
+    // Preserve a trailing slash so /index.html/ stays distinct from /index.html.
+    if(hadTrailingSlash && p !== "/" && !p.endsWith("/")) p += "/";
+    if(p === "") p = "/";
+    return p;
+  }
+  function isIndexPath(){
+    const p = normalizedPath();
+    if(p === null) return false;
+    if(location.protocol === "file:"){
+      return p === "/index.html" || p.endsWith("/index.html");
+    }
+    const host = (location.hostname || "").toLowerCase();
+    const isGH = host.endsWith(".github.io");
+    let rest = p;
+    if(isGH){
+      const m = p.match(/^\/MCU-Checklist(\/.*)?$/i);
+      if(m){
+        rest = m[1] || "/";
+      } else {
+        if(p === "/" || p === "/index.html") return true;
+        return false;
+      }
+    }
+    if(rest === "/") return true;
+    if(rest === "/index.html") return true;
+    return false;
+  }
+  function attemptText(s){
+    const d = safeDecode(s);
+    const v = d === null ? s : d;
+    return v.length > 90 ? v.slice(0, 87) + "..." : v;
+  }
+  function attemptedLabel(){
+    const path = location.pathname || "/";
+    const hash = location.hash || "";
+    const pathOk = isIndexPath();
+    if(!pathOk && hash) return attemptText(path + hash);
+    if(!pathOk) return attemptText(path);
+    return attemptText(hash);
+  }
+  function canonicalIndexPath(){
+    if(location.protocol === "file:"){
+      const p = normalizedPath() || "/";
+      return /\/index\.html$/.test(p) ? p : p.replace(/[^/]*$/, "") + "index.html";
+    }
+    if((location.hostname || "").toLowerCase().endsWith(".github.io")){
+      const p = normalizedPath() || "/";
+      return /^\/MCU-Checklist(\/|$)/i.test(p) ? "/MCU-Checklist/" : "/";
+    }
+    return "/";
+  }
+  function showNotFound(){
+    const wasNotFound = current === NOT_FOUND;
+    if(current && PAGES.includes(current)) data.prefs.scroll[current] = $("#scroller").scrollTop;
+    current = NOT_FOUND;
+    $$("[data-view]").forEach(v=>{ v.hidden = v.dataset.view!==NOT_FOUND; });
+    $$("[data-link]").forEach(a=>{
+      a.classList.remove("on");
+      a.removeAttribute("aria-current");
+    });
+    document.title = NOT_FOUND_TITLE;
+    const attempt = $("#notfound-attempt");
+    const label = attemptedLabel();
+    if(label){
+      attempt.hidden = false;
+      attempt.textContent = "No page matches " + label + ".";
+    } else {
+      attempt.hidden = true;
+      attempt.textContent = "";
+    }
+    const suggest = $("#notfound-suggest");
+    const hit = suggestPage(location.hash);
+    if(suggest && hit){
+      $("#notfound-suggest-link").href = "#" + hit;
+      $("#notfound-suggest-link").textContent = TITLES[hit];
+      suggest.hidden = false;
+    } else if(suggest){
+      suggest.hidden = true;
+      $("#notfound-suggest-link").textContent = TITLES.checklist;
+      $("#notfound-suggest-link").href = "#checklist";
+    }
+    $("#scroller").scrollTop = 0;
+    requestAnimationFrame(refreshShimmers);
+    const h = $("#notfound-title");
+    if(h && !wasNotFound && document.activeElement !== h) h.focus({preventScroll:true});
+    save();
+  }
   function showPage(p){
-    if(current) data.prefs.scroll[current] = $("#scroller").scrollTop;
+    if(!PAGES.includes(p)){ showNotFound(); return; }
+    const attempt = $("#notfound-attempt");
+    if(attempt){ attempt.hidden = true; attempt.textContent = ""; }
+    const suggest = $("#notfound-suggest");
+    if(suggest) suggest.hidden = true;
+    if(current && PAGES.includes(current)) data.prefs.scroll[current] = $("#scroller").scrollTop;
     current = p;
     $$("[data-view]").forEach(v=>{ v.hidden = v.dataset.view!==p; });
     $$("[data-link]").forEach(a=>{
@@ -1312,19 +1486,42 @@
     save();
   }
   function route(){
-    let p = location.hash.slice(1);
-    if(!PAGES.includes(p)) p = data.prefs.page;
-    if(location.hash.slice(1)!==p) history.replaceState(null,"","#"+p);
-    showPage(p);
+    const raw = location.hash.slice(1);
+    const decoded = safeDecode(raw);
+    const hashPage = decoded !== null && PAGES.includes(decoded) ? decoded : null;
+    if(!isIndexPath()){
+      // A real hash is enough to recover a stray path; anything else is a hard 404.
+      if(hashPage){
+        try{ history.replaceState(null,"",canonicalIndexPath()+"#"+hashPage); }catch(e){}
+        showPage(hashPage);
+      } else {
+        showNotFound();
+      }
+      return;
+    }
+    if(raw === ""){
+      const p = PAGES.includes(data.prefs.page) ? data.prefs.page : "checklist";
+      if(location.hash !== "#"+p) history.replaceState(null,"","#"+p);
+      showPage(p);
+      return;
+    }
+    if(hashPage){
+      showPage(hashPage);
+    } else {
+      showNotFound();
+    }
   }
   function go(p){
+    if(!PAGES.includes(p)) return;
     if(location.hash.slice(1)===p) route(); else location.hash = "#"+p;
   }
   addEventListener("hashchange", route);
+  addEventListener("popstate", route);
+  addEventListener("pageshow", route);
   let scrollTimer=null;
   $("#scroller").addEventListener("scroll", ()=>{
     clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(()=>{ if(current){ data.prefs.scroll[current] = $("#scroller").scrollTop; save(); } },300);
+    scrollTimer = setTimeout(()=>{ if(current && PAGES.includes(current)){ data.prefs.scroll[current] = $("#scroller").scrollTop; save(); } },300);
   });
   function showInChecklist(i){
     Object.assign(data.prefs,{type:"all",uni:"all",q:"",hideDone:false});
@@ -1548,6 +1745,12 @@
     if((n=el.closest("[data-link], .brand"))){
       const p = n.dataset.link || "checklist";
       return [{label:"Open "+TITLES[p].toLowerCase(),icon:"arrow",fn:()=>go(p)}];
+    }
+    if(el.closest('[data-view="404"]')){
+      return [
+        {label:"Back to checklist",icon:"list",fn:()=>go("checklist")},
+        {label:"Retry this link",icon:"arrow",fn:()=>route()}
+      ];
     }
     if((n=el.closest(".ach"))){
       const ok = n.id==="achMand" ? mandDone() : allDone();
