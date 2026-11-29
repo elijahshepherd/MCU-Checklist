@@ -12,6 +12,7 @@
             rel="stylesheet">
         <script
             src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
         <style>
   :root{
     --bg:#000000;
@@ -47,7 +48,7 @@
   .ic{width:1.2rem;height:1.2rem;fill:currentColor;flex:none;display:block}
 
   #app{height:100dvh;display:flex;flex-direction:column;padding:.8rem .8rem 0}
-  .nav-wrap{flex:none;display:flex;justify-content:center;padding-bottom:.8rem}
+  .nav-wrap{flex:none;display:flex;justify-content:center;padding-bottom:.8rem;container-type:inline-size;container-name:mainnav}
   .nav{box-sizing:border-box;width:100%;max-width:56rem;background:var(--g1);border-radius:999px;padding:.45rem .45rem .45rem .55rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
   .brand{display:flex;align-items:center;gap:0;min-width:0;font-weight:600;font-size:.95rem;white-space:nowrap;color:var(--text);text-decoration:none}
   .brand-logo{height:2rem;width:auto;display:block;flex:none}
@@ -58,10 +59,15 @@
     transform:translateX(-.35rem);
     transition:max-width .2s cubic-bezier(.4,0,1,1),margin-left .2s cubic-bezier(.4,0,1,1),opacity .12s linear,transform .2s cubic-bezier(.4,0,1,1);
   }
+  @container mainnav (max-width:55.99rem){
+    .brand-name{display:none !important}
+  }
   @media (hover:hover) and (pointer:fine){
-    .brand:hover .brand-name,.brand:focus-within .brand-name{
-      max-width:8.4rem;margin-left:.62rem;opacity:1;transform:none;
-      transition:max-width .26s cubic-bezier(.16,1,.3,1),margin-left .26s cubic-bezier(.16,1,.3,1),opacity .14s linear,transform .26s cubic-bezier(.16,1,.3,1);
+    @container mainnav (min-width:56rem){
+      .brand:hover .brand-name,.brand:focus-within .brand-name{
+        max-width:8.4rem;margin-left:.62rem;opacity:1;transform:none;
+        transition:max-width .26s cubic-bezier(.16,1,.3,1),margin-left .26s cubic-bezier(.16,1,.3,1),opacity .14s linear,transform .26s cubic-bezier(.16,1,.3,1);
+      }
     }
   }
   @media (prefers-reduced-motion:reduce){
@@ -105,6 +111,15 @@
   .pill.s1{background:var(--accent-bg);color:var(--accent)}
   .pill.s2{background:var(--ok-bg);color:var(--ok)}
   .pill.lg{height:1.8rem;padding:0 .85rem;font-size:.78rem}
+  .universe-logo{display:block;flex:none}
+  svg.universe-logo{font-size:2.2rem}
+  img.universe-logo.xmen-mark{height:2rem;width:auto;max-width:8rem;object-fit:contain}
+  .universe-mark{display:inline-flex;align-items:center;justify-content:center;min-height:1em;vertical-align:middle}
+  .seg button[data-universe-logo]{min-width:3.7rem;padding:0 .65rem}
+  .seg button[data-universe-logo] svg.universe-logo{font-size:1.9rem}
+  .seg button[data-universe-logo] img.universe-logo.xmen-mark{height:1.65rem}
+  .logo-attribution{margin-top:.9rem;color:var(--muted);font-size:.68rem;line-height:1.4}
+  .logo-attribution a{color:inherit}
 
   .tile{width:2.8rem;height:2.8rem;border-radius:.95rem;background:#303030;color:#8d8d8d;display:grid;place-items:center;flex:none}
   .tile.on{background:var(--accent);color:var(--accent-ink)}
@@ -169,6 +184,56 @@
   .wave.b{top:-6%;animation-duration:4.2s;animation-direction:reverse;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45C12.5 35 37.5 35 50 45S87.5 55 100 45V100H0Z' fill='%23d47a7c'/%3E%3C/svg%3E")}
   @keyframes waveMove{to{transform:translateX(-50%)}}
 
+  .guide-group{padding-bottom:.9rem;container-type:inline-size;container-name:guide}
+  .guide-toggle{width:100%;min-height:2.8rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:0 .95rem;border:0;border-radius:1rem;background:var(--g2);color:var(--text);font:inherit;font-size:1rem;font-weight:600;text-align:left}
+  .guide-toggle .ic{width:1.1rem;height:1.1rem;color:var(--muted);transition:transform .18s ease}
+  .guide-toggle[aria-expanded="true"] .ic{transform:rotate(180deg)}
+  .guide-content{margin-top:.75rem}
+  .guide-card{min-height:15rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;background:var(--g2);border-radius:1.25rem}
+  .guide-demo{position:relative;min-height:15rem;background:#171717;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:.8rem;pointer-events:none}
+  .guide-demo-stack{display:flex;flex-direction:column;gap:.55rem;width:100%;min-width:0}
+  .guide-demo-stack[hidden]{display:none}
+  .guide-demo .row{transition:opacity .25s ease}
+  .guide-demo .status{pointer-events:none}
+  .guide-demo [data-demo-control]{pointer-events:none}
+  .guide-demo .ctx.guide-menu{position:relative;left:auto;top:auto;z-index:auto;display:flex;width:100%;min-width:0;max-width:100%;transition:opacity .3s ease,transform .3s ease}
+  .guide-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:1.3rem 1.5rem;min-width:0}
+  .guide-kicker{display:flex;align-items:center;gap:.6rem;margin-bottom:.85rem}
+  .guide-step{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .guide-copy h3{font-size:1.35rem;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+  .guide-copy p{font-size:.84rem;color:#c4c4c4;line-height:1.5;margin-top:.55rem}
+  .guide-copy .guide-hint{color:var(--accent);font-size:.76rem;margin-top:.85rem}
+  .guide-controls{display:flex;align-items:center;gap:.7rem;margin-top:.8rem}
+  .guide-controls .guide-arrow{width:2.5rem;height:2.5rem}
+  .guide-arrow:disabled{opacity:.38;cursor:default}
+  .guide-dots{display:flex;align-items:center;justify-content:center;gap:.42rem;flex:1}
+  .guide-dot{width:.55rem;height:.55rem;padding:0;border:0;border-radius:999px;background:#5a5a5a;transition:width .2s ease,background .2s ease}
+  .guide-dot[aria-current="step"]{width:1.35rem;background:var(--accent)}
+  .guide-next{height:2.5rem;padding:0 .95rem;font-size:.78rem}
+  .guide-next .ic{width:1rem;height:1rem}
+  .guide-next.is-last .ic{transform:rotate(180deg)}
+  @keyframes guideCopyIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes guideExpand{from{opacity:0;transform:translateY(-.3rem)}to{opacity:1;transform:translateY(0)}}
+  .guide-copy.enter{animation:guideCopyIn .28s ease-out both}
+  .guide-content.expand{animation:guideExpand .22s ease-out both}
+  @container guide (max-width:44rem){
+    .guide-card{grid-template-columns:minmax(0,1fr)}
+    .guide-demo{min-height:0;padding:.75rem}
+    .guide-copy{padding:1.1rem 1.15rem 1.2rem}
+    .guide-copy h3{font-size:1.2rem}
+    .guide-copy p{margin-top:.4rem}
+  }
+  @container guide (max-width:24rem){
+    .guide-kicker{flex-wrap:wrap;gap:.4rem}
+    .guide-controls{gap:.4rem}
+    .guide-dots{gap:.28rem}
+    .guide-dot{width:.45rem;height:.45rem}
+    .guide-dot[aria-current="step"]{width:1rem}
+    .guide-next{padding:0 .65rem}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .guide-dot,.guide-copy.enter,.guide-content.expand,.guide-demo .row,.guide-demo .ctx.guide-menu{transition:none;animation:none}
+  }
   .empty{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 1rem}
 
   .bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:.88rem}
@@ -208,7 +273,7 @@
   #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200}
 
   @media (max-width:580px){
-    html{font-size:19px}
+    html{font-size:clamp(16px,4.7vw,19px)}
     .links a:not(.on) span{display:none}
     .links a:not(.on){padding:0;width:2.6rem;justify-content:center}
     .row{grid-template-columns:minmax(0,1fr) auto;gap:.7rem}
@@ -269,6 +334,7 @@
                     d="M7 4.5v15a1 1 0 001.52.85l12-7.5a1 1 0 000-1.7l-12-7.5A1 1 0 007 4.5z" /></symbol>
             <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12"
                     r="6" /></symbol>
+            <symbol id="i-left" viewBox="0 0 24 24"><path d="M20.5 10h-9.5V5.2L2.5 12l8.5 6.8V14h9.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></symbol>
             <symbol id="i-arrow" viewBox="0 0 24 24"><path
                     d="M3.5 10h9.5V5.2l8.5 6.8-8.5 6.8V14H3.5z"
                     stroke="currentColor" stroke-width="1.6"
@@ -328,45 +394,25 @@
                             <p>Watch every film to prepare for Avengers: Doomsday.</p>
                         </div>
 
-                        <div class="group">
-                            <div class="gtitle"><h2>Guide</h2><span>Select the
-                                    circle on a film to change its
-                                    status</span></div>
-                            <div class="cards">
-                                <div class="card flex"><span
-                                        class="status static"
-                                        data-state="0"><span
-                                            class="water"></span></span><div><div
-                                            class="t">Not started</div><div
-                                            class="d">You have not begun this
-                                            film.</div></div></div>
-                                <div class="card flex"><span
-                                        class="status static"
-                                        data-state="1"><span class="water"><span
-                                                class="wave b"></span><span
-                                                class="wave a"></span></span></span><div><div
-                                            class="t">Watching</div><div
-                                            class="d">You are partway through
-                                            it.</div></div></div>
-                                <div class="card flex"><span
-                                        class="status static"
-                                        data-state="2"><span class="done"><svg
-                                                class="ic"><use
-                                                    href="#i-checkmark-filled" /></svg></span></span><div><div
-                                            class="t">Finished</div><div
-                                            class="d">You have watched it to the
-                                            end.</div></div></div>
-                                <div class="card flex"><span
-                                        class="pill m lg">Mandatory</span><div><div
-                                            class="d" style="margin-top:0">Six
-                                            films you should not skip. Their
-                                            cards have a white shimmer
-                                            ring.</div></div></div>
-                                <div class="card flex"><span
-                                        class="pill lg">Optional</span><div><div
-                                            class="d"
-                                            style="margin-top:0">Everything else
-                                            on the list.</div></div></div>
+                        <div class="group guide-group">
+                            <button class="guide-toggle" id="guide-toggle" type="button" aria-expanded="false" aria-controls="guide-content">
+                                <span>Quick guide</span><svg class="ic" aria-hidden="true"><use id="guide-toggle-icon" href="#i-down" /></svg>
+                            </button>
+                            <div class="guide-content" id="guide-content" hidden>
+                            <div class="guide-card" aria-live="polite" aria-atomic="true">
+                                <div class="guide-demo" id="guide-demo" aria-hidden="true"></div>
+                                <div class="guide-copy" id="guide-copy">
+                                    <div class="guide-kicker"><span class="guide-step" id="guide-step">Explore</span><span class="pill">Getting started</span></div>
+                                    <h3 id="guide-title">Find your next film</h3>
+                                    <p id="guide-description">Browse the list in order, or search for a film by title. Your marathon, your pace.</p>
+                                    <p class="guide-hint" id="guide-hint">Try the search box in Films.</p>
+                                </div>
+                            </div>
+                            <div class="guide-controls">
+                                <button class="iconbtn guide-arrow" id="guide-prev" type="button" aria-label="Previous guide card" disabled><svg class="ic"><use href="#i-left" /></svg></button>
+                                <div class="guide-dots" role="group" aria-label="Choose a guide card" id="guide-dots"></div>
+                                <button class="btn guide-next" id="guide-next" type="button">Next <svg class="ic"><use href="#i-arrow" /></svg></button>
+                            </div>
                             </div>
                         </div>
 
@@ -393,10 +439,8 @@
                                 <div class="seg" data-seg="uni">
                                     <button type="button" data-v="all"
                                         class="on">Both</button>
-                                    <button type="button"
-                                        data-v="MCU">MCU</button>
-                                    <button type="button" data-v="Fox">Fox
-                                        X-Men</button>
+                                    <button type="button" data-v="MCU" data-universe-logo="MCU" aria-label="Filter Marvel movies"></button>
+                                    <button type="button" data-v="Fox" data-universe-logo="Fox" aria-label="Filter X-Men movies"></button>
                                 </div>
                                 <button id="hideDone" class="toggle"
                                     type="button" role="switch"
@@ -409,6 +453,7 @@
                             <ol id="list" class="list"></ol>
                             <div id="empty" class="empty" hidden>No films match
                                 your filters.</div>
+                            <p class="logo-attribution"><a href="https://commons.wikimedia.org/wiki/File:X-Men_logo.svg" target="_blank" rel="noopener noreferrer">Marvel Comics</a>, Public domain, via Wikimedia Commons.</p>
                         </div>
                     </section>
 
@@ -448,14 +493,12 @@
                                         class="track-bar"><div class="fill"
                                             data-bar="mand"></div></div></div>
                                 <div class="card"><div
-                                        class="bar-head"><span>MCU
-                                            films</span><span id="txtMcu">0 of
+                                        class="bar-head"><span><span class="universe-mark" data-universe-logo="MCU" aria-label="Marvel"></span> films</span><span id="txtMcu">0 of
                                             38</span></div><div
                                         class="track-bar"><div class="fill"
                                             data-bar="mcu"></div></div></div>
                                 <div class="card"><div
-                                        class="bar-head"><span>Fox X-Men
-                                            films</span><span id="txtFox">0 of
+                                        class="bar-head"><span><span class="universe-mark" data-universe-logo="Fox" aria-label="X-Men"></span> films</span><span id="txtFox">0 of
                                             13</span></div><div
                                         class="track-bar"><div class="fill"
                                             data-bar="fox"></div></div></div>
@@ -605,10 +648,10 @@
                         class="v">51</div></div>
                 <div class="card"><div class="k">Mandatory</div><div class="v">6
                         of 6</div></div>
-                <div class="card"><div class="k">MCU</div><div
-                        class="v">38</div></div>
-                <div class="card"><div class="k">Fox X-Men</div><div
-                        class="v">13</div></div>
+                <div class="card"><div class="k"><span class="universe-mark" data-universe-logo="MCU" aria-label="Marvel"></span></div><div
+                    class="v">38</div></div>
+                <div class="card"><div class="k"><span class="universe-mark" data-universe-logo="Fox" aria-label="X-Men"></span></div><div
+                    class="v">13</div></div>
             </div>
             <div class="foot">
                 <button id="gMore" class="btn" type="button">More
@@ -676,6 +719,10 @@
   const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   const elOf = t => (t && t.nodeType===1) ? t : (t ? t.parentElement : null);
   const icon = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+  const MARVEL_MARK = `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="#ff0000" class="universe-logo marvel-mark" role="img" aria-label="Marvel"><title fill="#ff0000">marvel</title><path fill="#ff0000" d="M11.5 9.826h-.01V12a.65.65 0 0 0 .287-.069a1.08 1.08 0 0 0 .528-1.03c0-1.047-.713-1.076-.805-1.075M2 7.975v8.05h20v-8.05Zm16.925 4.637h-1.094v1.55h1.094v1.215h-2.3V9.251l-.971 6.126h-1.421l-.726-4.347a1.96 1.96 0 0 1-.713 1.722l.769 2.621h-1.2l-.586-2.237l-.284.041v2.194H9.182l-.142-1.04h-.955l-.142 1.04H5.589V12.12l-.547 3.257h-.649l-.556-3.257v3.257h-1.22V8.619h1.55l.544 3.492l.559-3.492h1.549v6.215l.932-6.216H9.37l.9 6v-6h1.238a1.96 1.96 0 0 1 1.763 1.1l-.138-1.1h1.236l.558 4.116l.573-4.115h3.428v1.232h-1.097v1.527h1.094Zm2.46 2.764h-2.249V8.618h1.211v5.543h1.038Zm-13.156-2.11h.683l-.348-2.89Z"/></svg>`;
+  const X_MEN_MARK = `<img class="universe-logo xmen-mark" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/X-Men_logo.svg" alt="X-Men" loading="lazy" decoding="async">`;
+  const universeLogo = uni => uni==="MCU" ? MARVEL_MARK : X_MEN_MARK;
+  document.querySelectorAll("[data-universe-logo]").forEach(el=>{el.innerHTML=universeLogo(el.dataset.universeLogo);});
   const finIcon = `<svg class="ic fin" viewBox="0 0 20 20"><path class="fin-badge" d="M3.213 5.8c.015.759-.398 1.785-.935 2.321a2.66 2.66 0 0 0 0 3.76c.53.528.92 1.444.935 2.192c.014.662.273 1.32.778 1.824a2.65 2.65 0 0 0 1.748.775c.791.04 1.827.5 2.387 1.06a2.66 2.66 0 0 0 3.759 0c.56-.56 1.596-1.02 2.387-1.06a2.65 2.65 0 0 0 1.748-.775a2.65 2.65 0 0 0 .777-1.826c.015-.746.4-1.656.929-2.184a2.663 2.663 0 0 0 .006-3.766c-.536-.535-.95-1.562-.934-2.32a2.65 2.65 0 0 0-.778-1.932a2.65 2.65 0 0 0-2.015-.775c-.714.036-1.615-.31-2.12-.816a2.66 2.66 0 0 0-3.76 0c-.504.505-1.406.852-2.12.816a2.65 2.65 0 0 0-2.014.775A2.65 2.65 0 0 0 3.213 5.8z"/><path class="fin-check" d="M13.041 6.626a1 1 0 0 1 .389 1.36l-2.768 4.982a1 1 0 0 1-.298.343a1 1 0 0 1-1.23-.045l-2.759-2.207a1 1 0 1 1 1.25-1.562l1.853 1.483l2.203-3.966a1 1 0 0 1 1.36-.388z"/></svg>`;
 
   function blank(){
@@ -818,7 +865,7 @@
         <div class="name">${esc(m.title)}</div>
         <div class="meta">
           <span class="pill">${m.year}</span>
-          <span class="pill">${m.uni==="MCU"?"MCU":"Fox X-Men"}</span>
+          ${universeLogo(m.uni)}
           ${m.must?'<span class="pill m">Mandatory</span>':'<span class="pill">Optional</span>'}
           <span class="when"></span>
         </div>
@@ -837,7 +884,7 @@
     const c = document.createElement("div");
     c.className = "card flex mcard"; c.dataset.i = m.i;
     c.style.justifyContent = "space-between";
-    c.innerHTML = `<div style="min-width:0"><div class="t">${esc(m.title)}</div><div class="d">${m.year}, ${m.uni==="MCU"?"MCU":"Fox X-Men"}</div></div><span class="pill lg s0">Not started</span>`;
+    c.innerHTML = `<div style="min-width:0"><div class="t">${esc(m.title)}</div><div class="d">${m.year} ${universeLogo(m.uni)}</div></div><span class="pill lg s0">Not started</span>`;
     attachShimmerRing(c, "2.4s");
     mandCards.appendChild(c);
   });
@@ -1179,20 +1226,22 @@
 
   const menu = $("#ctx");
   function closeMenu(){ menu.style.display="none"; menu.innerHTML=""; }
-  function openMenu(x,y,items){
-    menu.innerHTML = "";
+  function populateMenu(target,items,interactive=true){
+    target.innerHTML="";
     items.forEach(it=>{
-      const b = document.createElement("button");
-      b.type = "button"; b.setAttribute("role","menuitem");
-      b.innerHTML = icon(it.icon);
-      const s = document.createElement("span"); s.textContent = it.label; b.appendChild(s);
-      b.addEventListener("click",()=>{ closeMenu(); it.fn(); });
-      menu.appendChild(b);
+      const b=document.createElement("button");
+      b.type="button";b.setAttribute("role","menuitem");b.innerHTML=icon(it.icon);
+      const s=document.createElement("span");s.textContent=it.label;b.appendChild(s);
+      if(interactive)b.addEventListener("click",()=>{closeMenu();it.fn();});
+      target.appendChild(b);
     });
-    menu.style.display = "flex"; menu.style.left="0px"; menu.style.top="0px";
-    const r = menu.getBoundingClientRect();
-    menu.style.left = Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";
-    menu.style.top  = Math.max(8,Math.min(y,innerHeight-r.height-8))+"px";
+  }
+  function openMenu(x,y,items){
+    populateMenu(menu,items);
+    menu.style.display="flex";menu.style.left="0px";menu.style.top="0px";
+    const r=menu.getBoundingClientRect();
+    menu.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";
+    menu.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+"px";
   }
   const STATE_ITEMS = [
     {label:"Mark as not started",icon:"dot"},
@@ -1282,6 +1331,127 @@
   }, true);
 
   MOVIES.forEach(m=>applyRow(m.i));
+  const GUIDE = [
+    {label:"Explore", title:"Find your next film", description:"Browse the list in order, or search for a film by title. Your marathon, your pace.", hint:"Try the search box in Films."},
+    {label:"Filter", title:"Make the list yours", description:"Narrow the list to mandatory or optional films, or choose a universe with its logo filter.", hint:"Filters can be combined with search."},
+    {label:"Track", title:"Update as you watch", description:"Tap a film’s circle to cycle through Not started, Watching, and Finished.", hint:"Tap again to move to the next status."},
+    {label:"Prioritize", title:"Spot the must-watches", description:"Mandatory films have a pink badge and a moving white shimmer around their card.", hint:"There are six mandatory films."},
+    {label:"Keep going", title:"Your progress is saved", description:"Your checklist updates the progress page and saves automatically on this device.", hint:"Open Progress any time for your marathon overview."},
+    {label:"More options", title:"Right-click for quick actions", description:"Right-click a film row to set its status from the menu. On a mandatory card in Progress, you can also jump straight to that film in the Checklist.", hint:"Try right-clicking a film or mandatory card."}
+  ];
+  const guideDemo=$("#guide-demo"), guideCopy=$("#guide-copy"), guideDots=$("#guide-dots");
+  const guidePrev=$("#guide-prev"), guideNext=$("#guide-next");
+  const guideToggle=$("#guide-toggle"), guideContent=$("#guide-content");
+  let guideIndex=0;
+  guideToggle.addEventListener("click",()=>{
+    const expanded=guideToggle.getAttribute("aria-expanded")!=="true";
+    guideToggle.setAttribute("aria-expanded",String(expanded));
+    guideContent.hidden=!expanded;
+    guideContent.classList.remove("expand");
+    if(expanded){
+      void guideContent.offsetWidth;guideContent.classList.add("expand");
+      requestAnimationFrame(()=>{
+        refreshShimmers();
+        if(window.guideSketch){
+          window.guideSketch.redraw();
+          if(!matchMedia("(prefers-reduced-motion: reduce)").matches)window.guideSketch.loop();
+        }
+      });
+    }else if(window.guideSketch){window.guideSketch.noLoop();}
+  });
+  const stripIds=node=>{
+    if(node.nodeType!==1)return node;
+    node.removeAttribute("id");
+    node.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
+    node.querySelectorAll("button,input,select,textarea,[tabindex]").forEach(el=>el.setAttribute("tabindex","-1"));
+    node.querySelectorAll("input,button,select,textarea").forEach(el=>el.setAttribute("data-demo-control","true"));
+    return node;
+  };
+  const cloneActual=selector=>stripIds($(selector).cloneNode(true));
+  const cloneMovie=i=>{
+    const row=stripIds(rowEl(i).cloneNode(true));
+    if(row.classList.contains("mandatory")){row.querySelector(".shimmer-ring")?.remove();attachShimmerRing(row,"2.8s");}
+    return row;
+  };
+  const wrapDemo=(name,...children)=>{
+    const wrap=document.createElement("div");wrap.className="guide-demo-stack";wrap.dataset.demo=name;
+    children.forEach(child=>wrap.appendChild(child));guideDemo.appendChild(wrap);return wrap;
+  };
+  const searchDemo=wrapDemo("search",cloneActual(".input-wrap"),cloneMovie(3),cloneMovie(0));
+  const searchInput=searchDemo.querySelector("input");
+  const searchRows=Array.from(searchDemo.querySelectorAll(".row"));
+  const filterControls=cloneActual(".controls");
+  const filterDemo=wrapDemo("filters",filterControls,cloneMovie(32),cloneMovie(3));
+  const filterButtons=Array.from(filterDemo.querySelectorAll(".seg[data-seg='type'] button"));
+  const filterRows=Array.from(filterDemo.querySelectorAll(".row"));
+  const statusDemo=wrapDemo("status",cloneMovie(32));
+  const statusRow=statusDemo.querySelector(".row"), statusButton=statusRow.querySelector(".status");
+  const mandatoryRow=cloneMovie(MUST[0].i);
+  const mandatoryDemo=wrapDemo("mandatory",mandatoryRow);
+  const progressCard=stripIds($("[data-bar='all']").closest(".card").cloneNode(true));
+  const progressDemo=wrapDemo("progress",progressCard);
+  const progressFill=progressDemo.querySelector(".fill");
+  const guideMenu=document.createElement("div");
+  guideMenu.className="ctx guide-menu";guideMenu.setAttribute("role","menu");
+  populateMenu(guideMenu,actionsFor(mandCards.querySelector(".mcard")),false);
+  stripIds(guideMenu);guideMenu.style.opacity="0";guideMenu.style.transform="translateY(.5rem)";
+  const contextDemo=wrapDemo("context",guideMenu);
+  const guideScenes=[searchDemo,filterDemo,statusDemo,mandatoryDemo,progressDemo,contextDemo];
+  guideScenes.forEach((scene,i)=>scene.hidden=i!==guideIndex);
+  function renderGuide(){
+    const card=GUIDE[guideIndex];
+    $("#guide-step").textContent=card.label;
+    $("#guide-title").textContent=card.title;
+    $("#guide-description").textContent=card.description;
+    $("#guide-hint").textContent=card.hint;
+    guideScenes.forEach((scene,i)=>scene.hidden=i!==guideIndex);
+    guidePrev.disabled=guideIndex===0;
+    guideNext.innerHTML=guideIndex===GUIDE.length-1?`Back to start ${icon("left")}`:`Next ${icon("arrow")}`;
+    guideDots.querySelectorAll("button").forEach((dot,i)=>i===guideIndex?dot.setAttribute("aria-current","step"):dot.removeAttribute("aria-current"));
+    guideCopy.classList.remove("enter");void guideCopy.offsetWidth;guideCopy.classList.add("enter");
+    requestAnimationFrame(refreshShimmers);
+    if(window.guideSketch)window.guideSketch.redraw();
+  }
+  GUIDE.forEach((card,i)=>{
+    const dot=document.createElement("button");dot.type="button";dot.className="guide-dot";
+    dot.setAttribute("aria-label",`Show ${card.label} guide`);dot.addEventListener("click",()=>{guideIndex=i;renderGuide();});guideDots.appendChild(dot);
+  });
+  guidePrev.addEventListener("click",()=>{if(guideIndex>0){guideIndex--;renderGuide();}});
+  guideNext.addEventListener("click",()=>{guideIndex=guideIndex===GUIDE.length-1?0:guideIndex+1;renderGuide();});
+  if(window.p5){
+    window.guideSketch=new p5(p=>{
+      const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+      p.setup=()=>{p.noCanvas();p.noLoop();};
+      p.draw=()=>{
+        const t=reduced?0:p.millis()/1000;
+        if(guideIndex===0){
+          const cycle=(t%7)/7;
+          const query=cycle<.14?"":cycle<.52?"Iron Man".slice(0,Math.ceil((cycle-.14)/.38*8)):cycle<.78?"Iron Man":"";
+          searchInput.value=query;
+          searchRows.forEach(row=>{row.style.opacity=!query||row.querySelector(".name").textContent.toLowerCase().includes(query.toLowerCase())?"1":".28";});
+        }else if(guideIndex===1){
+          const active=reduced?1:Math.floor(t/2.4)%3;
+          filterButtons.forEach((button,i)=>button.classList.toggle("on",i===active));
+          filterRows.forEach(row=>{const isMandatory=row.classList.contains("mandatory");row.style.opacity=active===0||((active===1)===isMandatory)?"1":".28";});
+        }else if(guideIndex===2){
+          const state=reduced?0:Math.floor(t/1.5)%3;
+          statusRow.dataset.state=state;statusButton.dataset.state=state;
+          statusRow.querySelector(".slabel").textContent=LABELS[state];
+        }else if(guideIndex===4){
+          const pct=data.states.filter(v=>v===2).length/TOTAL*100;
+          const pulse=reduced?1:.92+.08*(.5+.5*Math.sin(t*2.5));
+          progressFill.style.width=(pct*pulse)+"%";
+          progressFill.style.opacity=reduced?"1":String(.78+.22*(.5+.5*Math.sin(t*3)));
+        }else if(guideIndex===5){
+          const reveal=reduced?1:Math.min(1,(t%4)/.42);
+          guideMenu.style.opacity=String(reveal);
+          guideMenu.style.transform=`translateY(${(1-reveal)*.5}rem)`;
+        }
+      };
+    });
+  }
+  renderGuide();
+
   syncControls(); applyFilters(); updateStats(); renderDataPage();
   route();
 })();
