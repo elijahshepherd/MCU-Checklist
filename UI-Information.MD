@@ -1,0 +1,184 @@
+# Marvel Marathon: UI Information
+
+This file is the definitive UI reference for the Marvel Marathon checklist (`index.html`). Update it whenever the interface, its behavior, or its requirements change.
+
+## Product summary
+
+A single page, backend free movie checklist for 51 films (13 Fox X-Men and 38 MCU) listed in the exact order of the source table, leading into Avengers: Doomsday. Six films are mandatory. The marathon starts Saturday, Nov 28, 2026 at 4:00 PM. All state is stored locally in the browser.
+
+## Design priorities
+
+Highest priority, never broken:
+- Rounded design. Every surface, control, container, menu, input, scrollbar thumb and bar has rounded corners. There are no square edges.
+- No glass. Every surface is solid and opaque. No blur, no translucency, no glossy look.
+- Nested cards. Groups of related information sit in one outer card and each separate piece of information sits in its own inner card that looks like a button.
+- Matte surfaces. Everything is flat and understated.
+
+Second priority:
+- Borders are avoided. None are used on cards. The only outlines are the keyboard focus outline and the temporary "show in checklist" target outline, both in the accent color.
+- No hover effects of any kind. There are no `:hover` rules and no transitions on interactive elements. The pointer cursor is the only hover feedback.
+- Status colors are soft and muted: soft green for success and finished, soft red for errors and destructive actions.
+
+Additional rules:
+- No shadows anywhere. A global `box-shadow: none !important` and `text-shadow: none !important` rule backs this up.
+- No gradients anywhere. Every color is flat.
+- No em dashes in any text.
+- No all caps text, no uppercase transforms, no letter spacing tricks.
+- No numbered card or section labels. Films are not numbered on screen. Their order is the order of the list.
+- Icons are filled inline SVG symbols from a sprite at the top of the body. No Unicode symbols, no emoji, no outlined icons.
+- Everything is strictly 2D.
+
+## Color tokens
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--bg` | `#000000` | Page background (pure black only) |
+| `--g1` | `#2a2a2a` | Outer information group, nav bar |
+| `--g2` | `#1c1c1c` | Inner information card, darker than its parent |
+| `--g3` | `#333333` | Idle button surface inside a card |
+| `--sep` | `#343434` | Separator line |
+| `--text` | `#ececec` | Main text |
+| `--muted` | `#9b9b9b` | Secondary text |
+| `--accent` | `#aac4e3` | The single accent, soft pastel blue |
+| `--accent-deep` | `#7f9fc4` | Back wave layer |
+| `--accent-ink` | `#13202f` | Text on accent surfaces |
+| `--accent-bg` | `#233245` | Watching pill background |
+| `--ok` / `--ok-bg` | `#9fd0aa` / `#1f2e24` | Success and finished |
+| `--bad` / `--bad-bg` | `#e3a8a8` / `#352424` | Errors and reset |
+
+The palette is gray, black, white and one accent. Green and red appear only for meaningful state.
+
+## Typography and sizing
+
+- Typeface: Instrument Sans (weights 400, 500, 600) from Google Fonts with system fallbacks.
+- Root size is `20.8px` (130 percent of 16px) and `19px` below 580px wide, so everything is sized in `rem` and reads like a 130 percent zoom without using CSS zoom.
+- Page title 1.9rem, group title 1.05rem, body 0.88 to 1rem, small text 0.7 to 0.8rem.
+- Weights stay at 500 and 600. Nothing is bold for drama.
+- Controls are at least 2.4rem tall. Inputs and buttons are 3rem tall. Status buttons are 2.9rem circles.
+
+## Layout
+
+- The app is a full height column: floating nav bar on top, a scroll container (`#scroller`) below it. The nav never overlaps content because content scrolls inside its own container.
+- Content width is capped at 56rem and centered.
+- The nav is a fully rounded pill, `.8rem` from the window edges, with a brand tile on the left and three page links on the right.
+- Under 760px the brand text is hidden. Under 580px inactive nav links collapse to icon only circles, and film rows drop the leading tile and the text status label.
+
+## Pages
+
+Navigation uses hash routes, each with its own content only. The last page and its scroll position are saved.
+
+- `#checklist`: heading, a Guide group, and the Films group.
+- `#progress`: Overview, Completion, Mandatory films, Achievements.
+- `#data`: Saved on this device, Manage.
+
+### Checklist page
+
+Guide group: five inner cards showing the three status buttons (static samples) and the Mandatory and Optional tags.
+
+Films group: a search input, two segmented filters (All, Mandatory, Optional and Both, MCU, Fox X-Men), a Hide finished toggle, a full width separator, then the film list. The count line shows "Showing X of 51". An empty message appears if nothing matches.
+
+Each film row is an inner card (`--g2`) with:
+- A leading rounded tile. Star icon for mandatory films, film icon for optional ones.
+- Title, then pills for year, universe, and Mandatory or Optional. A finish date appears after the pills once finished.
+- A text status label (hidden on small screens).
+- The status button.
+
+### Mandatory film appearance
+
+The six mandatory films are Avengers: Endgame, Doctor Strange in the Multiverse of Madness, Deadpool & Wolverine, Captain America: Brave New World, Thunderbolts*, and The Fantastic Four: First Steps.
+
+They stand out through the accent tile, the accent Mandatory pill, and a continuous 2.6 second pulse of the row background color between two flat dark blue tones (`#1b2737` and `#0f161f`). When finished, the pulse switches to two flat dark green tones (`#1a2c20` and `#0f1812`) and continues. The pulse never exceeds the brightness of the parent group, so the row stays darker than its group.
+
+### Status button
+
+A 2.9rem circle that cycles on each press: not started, watching, finished, then back to not started. Every button is independent.
+- Not started: blank circle on `--g3`.
+- Watching: dark blue circle with two flat wave layers (`#aac4e3` front and `#7f9fc4` back) moving horizontally in opposite directions at 2.6s and 4.2s. The waves are clipped to the circle.
+- Finished: soft green circle with a filled, rounded corner arrow in `--ok`.
+
+Finishing sets a timestamp. Moving back to another state removes it.
+
+### Progress page
+
+- Overview: four stat cards (Finished, Watching, Not started, Complete).
+- Completion: four cards, each with a label, a count, and a rounded bar. Bars never snap. A requestAnimationFrame loop eases each bar toward its target with an exponential approach, so speed is proportional to the remaining distance. Larger changes move faster and smaller changes move slower.
+- Mandatory films: six cards with the title, year, universe and a status pill.
+- Achievements: two cards (Mandatory films and Entire list). The tile turns to the accent when earned. Earned cards replay their message when selected.
+
+### Data page
+
+- Saved on this device: films finished, last saved time, storage used.
+- Manage: Export (downloads a JSON backup), Import (reads a JSON backup, validates the shape, shows a soft red message when invalid), Reset (opens a custom confirmation card).
+
+## Celebrations
+
+These run automatically when the condition becomes true by changing a status.
+- All six mandatory films finished: a confetti cannon burst from both sides, a short confetti rain, and a centered card with a short congratulatory message and a Continue button.
+- All 51 films finished: a much larger sequence for about 14 seconds with repeated side cannons, continuous rain, circle bursts, and two large center bursts. A larger centered card fades in with a congratulatory message and four nested stat cards that fade in one after another. A More confetti button adds more bursts.
+- If the final click completes both conditions at once, only the larger celebration plays.
+- Confetti colors come only from the accent range, soft green, white and gray. No shadows or glows are drawn.
+- The celebration cards are solid, rounded, have no backdrop, and can be closed with the close button, the footer button, or Escape.
+
+## Animation inventory
+
+Animation is kept to the minimum required by the product. The only animations are:
+- The mandatory row pulse.
+- The watching wave.
+- Progress bar easing.
+- Confetti.
+- A short fade and rise when a celebration or confirmation card appears.
+- Staggered fade of the four stat cards in the large celebration.
+
+There are no hover animations and no attention seeking motion elsewhere.
+
+## Controls
+
+All controls are custom styled. The only native element used is a hidden file input that opens the system file chooser for Import.
+- Search input: 3rem tall, `--g2` surface, filled search icon, accent focus outline.
+- Segmented control: a rounded `--g2` track with rounded options. The active option uses the accent.
+- Toggle: a pill track with a round knob. On uses the accent track.
+- Buttons: 3rem tall, 1rem radius. Primary uses the accent, danger uses soft red, default uses `--g3`.
+
+## Custom context menu
+
+The browser menu is always disabled. A custom menu opens at the cursor, is clamped inside the window, and closes on outside press, scroll, resize, blur, or Escape. It is solid `#363636`, rounded, and each item is a rounded `#202020` button with a filled icon.
+
+Items depend on the target:
+- Film row: the two states other than the current one.
+- Mandatory card on the progress page: Show in checklist plus the two other states.
+- Search input: Clear search when it has text, otherwise Leave.
+- Filter option: Apply this filter.
+- Hide finished toggle: Show or Hide finished films.
+- Nav link or brand: Open that page.
+- Achievement card: See the message again when earned, otherwise Leave.
+- Export, Import, Reset cards: the matching action.
+- Celebration cards: Close. Confirmation card: Cancel.
+- Anything else: exactly one option, Leave.
+
+Leave calls `window.close()`. Browsers only allow this for tabs opened by script, so when the tab stays open a soft red message explains that it could not be closed from the page.
+
+## Interaction restrictions
+
+- Text selection is disabled with `user-select: none`, `selectstart`, `selectionchange`, `copy`, `cut`, and `dragstart` handling. The search input is the only exception, because typing needs it.
+- F12, Ctrl or Cmd with Shift and I, J, C, K or M, Cmd with Option and I, J, C or U, and Ctrl or Cmd with U are intercepted. Ctrl or Cmd with A is blocked outside the input.
+- Right click is always intercepted for the custom menu.
+
+These are deterrents only. They are not a security boundary. A determined user can still open developer tools, inspect the page, run code, or edit local storage through the browser. This app holds no sensitive data. Any application that does must enforce validation, authorization and sanitization on a server.
+
+## Local storage
+
+Key: `marvel-marathon-data-v2`. It holds:
+- `states`: an array of 51 values (0, 1, 2) in list order.
+- `times`: finish timestamps by film index.
+- `savedAt`: time of the last save.
+- `prefs`: current page, type filter, universe filter, search text, hide finished flag, and a scroll position for each page.
+
+Data is validated on load and on import. The old key `marvel-marathon-v1` is migrated once if present. Saving happens on every state, filter, route, and (debounced) scroll change.
+
+## Accessibility
+
+- Status buttons carry an aria-label with the film and its current state.
+- The toggle uses `role="switch"` and `aria-checked`.
+- Achievement cards are focusable and respond to Enter and Space.
+- A visible 2px accent focus outline appears for keyboard focus.
+- The active nav link has `aria-current="page"`.

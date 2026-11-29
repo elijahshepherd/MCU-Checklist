@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Marvel Marathon</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap"
+            rel="stylesheet">
+        <script
+            src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <style>
+  :root{
+    --bg:#000000;
+    --g1:#2a2a2a;      /* outer information group */
+    --g2:#1c1c1c;      /* individual information card, darker than g1 */
+    --g3:#333333;      /* idle button surface inside a card */
+    --sep:#343434;
+    --text:#ececec;
+    --muted:#9b9b9b;
+    --accent:#aac4e3;
+    --accent-deep:#7f9fc4;
+    --accent-ink:#13202f;
+    --accent-bg:#233245;
+    --ok:#9fd0aa;
+    --ok-bg:#1f2e24;
+    --bad:#e3a8a8;
+    --bad-bg:#352424;
+  }
+
+  html{font-size:20.8px}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+  body{margin:0}
+
+  /* No text selection, no shadows, anywhere */
+  *,*::before,*::after{
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+    box-shadow:none !important;text-shadow:none !important;
+  }
+  input{-webkit-user-select:text;user-select:text}
+  a,button,svg,img{-webkit-user-drag:none}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button{cursor:pointer}
+
+  .ic{width:1.2rem;height:1.2rem;fill:currentColor;flex:none;display:block}
+
+  /* Layout */
+  #app{height:100dvh;display:flex;flex-direction:column;padding:.8rem .8rem 0}
+  .nav-wrap{flex:none;display:flex;justify-content:center;padding-bottom:.8rem}
+  .nav{width:100%;max-width:56rem;background:var(--g1);border-radius:999px;padding:.45rem .45rem .45rem .55rem;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  .brand{display:flex;align-items:center;gap:.65rem;min-width:0;font-weight:600;font-size:.95rem;white-space:nowrap;color:var(--text);text-decoration:none}
+  .brand .tile{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+  .links{display:flex;gap:.35rem;flex:none}
+  .links a{display:flex;align-items:center;gap:.5rem;height:2.6rem;padding:0 1rem;border-radius:999px;background:var(--g2);color:var(--muted);font-size:.82rem;font-weight:500;white-space:nowrap;text-decoration:none}
+  .links a.on{background:var(--accent);color:var(--accent-ink)}
+
+  #scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;border-radius:1.6rem;scrollbar-width:thin;scrollbar-color:#3a3a3a #000}
+  #scroller::-webkit-scrollbar{width:.55rem}
+  #scroller::-webkit-scrollbar-track{background:#000;border-radius:999px}
+  #scroller::-webkit-scrollbar-thumb{background:#3a3a3a;border-radius:999px}
+  .page{max-width:56rem;margin:0 auto;padding:.2rem 0 3rem;display:flex;flex-direction:column;gap:1rem}
+  [data-view]{display:flex;flex-direction:column;gap:1rem}
+
+  .head{padding:.6rem .4rem .2rem}
+  .head h1{font-size:1.9rem;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+  .head p{color:var(--muted);font-size:.88rem;line-height:1.5;margin-top:.5rem;max-width:40rem}
+
+  /* Nested cards */
+  .group{background:var(--g1);border-radius:1.6rem;padding:1.1rem}
+  .gtitle{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin:.15rem .3rem .9rem}
+  .gtitle h2{font-size:1.05rem;font-weight:600}
+  .gtitle span{font-size:.8rem;color:var(--muted)}
+  .cards{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+  .card{background:var(--g2);border-radius:1.1rem;padding:.95rem 1.05rem;min-width:0}
+  .card .k{font-size:.78rem;color:var(--muted)}
+  .card .v{font-size:1.5rem;font-weight:600;margin-top:.25rem;overflow-wrap:anywhere;line-height:1.2}
+  .card .v.sm{font-size:1.05rem}
+  .card .d{font-size:.8rem;color:var(--muted);line-height:1.45;margin-top:.3rem}
+  .card .t{font-size:.92rem;font-weight:500}
+  .card.flex{display:flex;align-items:center;gap:.9rem}
+  .card.flex>div:last-child{min-width:0}
+  .sep{height:1px;border:0;background:var(--sep);margin:1.05rem -1.1rem;width:auto}
+
+  .pill{display:inline-flex;align-items:center;height:1.45rem;padding:0 .65rem;border-radius:999px;background:#2c2c2c;color:var(--muted);font-size:.7rem;font-weight:500;white-space:nowrap}
+  .pill.m{background:var(--accent);color:var(--accent-ink)}
+  .pill.s1{background:var(--accent-bg);color:var(--accent)}
+  .pill.s2{background:var(--ok-bg);color:var(--ok)}
+  .pill.lg{height:1.8rem;padding:0 .85rem;font-size:.78rem}
+
+  .tile{width:2.8rem;height:2.8rem;border-radius:.95rem;background:#303030;color:#8d8d8d;display:grid;place-items:center;flex:none}
+  .tile.on{background:var(--accent);color:var(--accent-ink)}
+  .tile.lg{width:3.6rem;height:3.6rem;border-radius:1.2rem}
+  .tile.lg .ic{width:1.8rem;height:1.8rem}
+
+  /* Controls */
+  .controls{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+  .input-wrap{position:relative;flex:1 1 100%}
+  .input-wrap .ic{position:absolute;left:1rem;top:50%;margin-top:-.6rem;color:#8a8a8a;pointer-events:none}
+  .input{width:100%;height:3rem;border-radius:1rem;background:var(--g2);color:var(--text);padding:0 1rem 0 2.8rem;border:0;outline:0;font:inherit;font-size:.9rem;-webkit-appearance:none;appearance:none}
+  .input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .input::placeholder{color:#777}
+  .seg{display:inline-flex;gap:.3rem;padding:.3rem;background:var(--g2);border-radius:1.15rem;max-width:100%;flex-wrap:wrap}
+  .seg button{height:2.4rem;padding:0 1rem;border-radius:.85rem;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.82rem;font-weight:500;white-space:nowrap}
+  .seg button.on{background:var(--accent);color:var(--accent-ink)}
+  .toggle{display:inline-flex;align-items:center;gap:.7rem;background:none;border:0;color:var(--text);font:inherit;font-size:.82rem;padding:.3rem .2rem;margin-left:auto}
+  .toggle .track{width:2.9rem;height:1.7rem;border-radius:999px;background:var(--g2);position:relative;flex:none}
+  .toggle .knob{position:absolute;top:.25rem;left:.25rem;width:1.2rem;height:1.2rem;border-radius:50%;background:#7a7a7a}
+  .toggle[aria-checked="true"] .track{background:var(--accent)}
+  .toggle[aria-checked="true"] .knob{left:1.45rem;background:var(--accent-ink)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;height:3rem;padding:0 1.3rem;border-radius:1rem;border:0;font:inherit;font-size:.88rem;font-weight:500;background:var(--g3);color:var(--text);white-space:nowrap}
+  .btn.primary{background:var(--accent);color:var(--accent-ink)}
+  .btn.danger{background:var(--bad-bg);color:var(--bad)}
+  .btn .ic{width:1.15rem;height:1.15rem}
+  .iconbtn{width:2.6rem;height:2.6rem;border-radius:50%;border:0;background:var(--g3);color:var(--text);display:grid;place-items:center;flex:none}
+  .actions{display:flex;flex-wrap:wrap;gap:.7rem}
+
+  /* Film rows */
+  .list{display:flex;flex-direction:column;gap:.6rem;padding:0;margin:0}
+  .row{display:grid;grid-template-columns:2.8rem minmax(0,1fr) auto auto;gap:.9rem;align-items:center;background:var(--g2);border-radius:1.2rem;padding:.8rem .9rem}
+  .row.target{outline:2px solid var(--accent);outline-offset:2px}
+  .row .name{font-size:1rem;font-weight:500;line-height:1.3;overflow-wrap:break-word}
+  .row .meta{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.5rem}
+  .row .when{font-size:.72rem;color:var(--muted);margin-left:.2rem}
+  .slabel{font-size:.78rem;color:var(--muted);min-width:5rem;text-align:right}
+  .row[data-state="1"] .slabel{color:var(--accent)}
+  .row[data-state="2"] .slabel{color:var(--ok)}
+
+  /* Mandatory films pulse continuously */
+  .row.mandatory{animation:pulseRow 2.6s ease-in-out infinite}
+  .row.mandatory .tile{background:var(--accent);color:var(--accent-ink);animation:pulseTile 2.6s ease-in-out infinite}
+  .row.mandatory[data-state="2"]{animation-name:pulseRowOk}
+  @keyframes pulseRow{0%,100%{background-color:#1b2737}50%{background-color:#0f161f}}
+  @keyframes pulseRowOk{0%,100%{background-color:#1a2c20}50%{background-color:#0f1812}}
+  @keyframes pulseTile{0%,100%{background-color:#aac4e3}50%{background-color:#6f8cae}}
+
+  /* Status button */
+  .status{position:relative;width:2.9rem;height:2.9rem;border-radius:50%;border:0;padding:0;background:var(--g3);overflow:hidden;isolation:isolate;flex:none}
+  .status[data-state="1"]{background:#1f2b3a}
+  .status[data-state="2"]{background:var(--ok-bg)}
+  .status .water{position:absolute;inset:0;display:none}
+  .status[data-state="1"] .water{display:block}
+  .status .arrow{position:absolute;inset:0;display:none;place-items:center;color:var(--ok)}
+  .status[data-state="2"] .arrow{display:grid}
+  .status .arrow .ic{width:1.45rem;height:1.45rem}
+  .status.static{pointer-events:none}
+  .wave{position:absolute;left:0;width:200%;height:100%;background-repeat:repeat-x;background-size:50% 100%;animation:waveMove 2.6s linear infinite}
+  .wave.a{top:12%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45C12.5 35 37.5 35 50 45S87.5 55 100 45V100H0Z' fill='%23aac4e3'/%3E%3C/svg%3E")}
+  .wave.b{top:-6%;animation-duration:4.2s;animation-direction:reverse;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45C12.5 35 37.5 35 50 45S87.5 55 100 45V100H0Z' fill='%237f9fc4'/%3E%3C/svg%3E")}
+  @keyframes waveMove{to{transform:translateX(-50%)}}
+
+  .empty{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 1rem}
+
+  /* Progress bars */
+  .bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:.88rem}
+  .bar-head span:last-child{color:var(--muted);font-size:.8rem;white-space:nowrap}
+  .track-bar{height:.75rem;border-radius:999px;background:#0f0f0f;margin-top:.8rem;overflow:hidden}
+  .fill{height:100%;width:0;border-radius:999px;background:var(--accent)}
+
+  /* Context menu */
+  .ctx{position:fixed;z-index:300;display:none;flex-direction:column;gap:.3rem;min-width:13.5rem;max-width:min(20rem,calc(100vw - 1rem));background:#363636;border-radius:1.2rem;padding:.4rem}
+  .ctx button{display:flex;align-items:center;gap:.7rem;width:100%;height:2.7rem;padding:0 .9rem;border:0;border-radius:.9rem;background:#202020;color:var(--text);font:inherit;font-size:.84rem;text-align:left}
+  .ctx button .ic{width:1.1rem;height:1.1rem;color:var(--muted)}
+
+  /* Celebration and dialog cards */
+  .float-card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(34rem,calc(100vw - 1.6rem));max-height:calc(100dvh - 1.6rem);overflow:auto;background:var(--g1);border-radius:1.8rem;padding:1rem;display:none;flex-direction:column;gap:.7rem;scrollbar-width:thin;scrollbar-color:#444 #2a2a2a}
+  .float-card.show{display:flex;animation:cardIn .6s ease-out both}
+  #grand{z-index:110;width:min(38rem,calc(100vw - 1.6rem))}
+  #mandCard{z-index:100}
+  #dialog{z-index:120;width:min(26rem,calc(100vw - 1.6rem))}
+  @keyframes cardIn{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
+  .float-card .top{display:flex;justify-content:flex-end}
+  .float-card .msg{display:flex;flex-direction:column;align-items:flex-start;gap:.9rem;background:var(--g2);border-radius:1.3rem;padding:1.3rem}
+  .float-card .msg h3{font-size:1.4rem;font-weight:600;line-height:1.2}
+  .float-card .msg p{font-size:.92rem;line-height:1.55;color:#c4c4c4}
+  #grand .msg h3{font-size:1.75rem}
+  #grand .stats .card{animation:fadeUp .7s ease-out both}
+  #grand .stats .card:nth-child(1){animation-delay:.5s}
+  #grand .stats .card:nth-child(2){animation-delay:.7s}
+  #grand .stats .card:nth-child(3){animation-delay:.9s}
+  #grand .stats .card:nth-child(4){animation-delay:1.1s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.7rem}
+  .float-card .foot{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:flex-end}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:250;display:none;max-width:calc(100vw - 1.6rem);padding:.85rem 1.3rem;border-radius:999px;font-size:.85rem;font-weight:500;text-align:center}
+  .toast.show{display:block}
+  .toast.ok{background:var(--ok-bg);color:var(--ok)}
+  .toast.bad{background:var(--bad-bg);color:var(--bad)}
+
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:200}
+
+  @media (max-width:760px){
+    .brand span{display:none}
+  }
+  @media (max-width:580px){
+    html{font-size:19px}
+    .links a:not(.on) span{display:none}
+    .links a:not(.on){padding:0;width:2.6rem;justify-content:center}
+    .row{grid-template-columns:minmax(0,1fr) auto;gap:.7rem}
+    .row .tile{display:none}
+    .slabel{display:none}
+    .toggle{margin-left:0}
+  }
+</style>
+    </head>
+    <body>
+
+        <svg width="0" height="0" style="position:absolute;overflow:hidden"
+            aria-hidden="true" focusable="false">
+            <symbol id="i-film" viewBox="0 0 24 24"><path
+                    d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z" /></symbol>
+            <symbol id="i-star" viewBox="0 0 24 24"><path
+                    d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" /></symbol>
+            <symbol id="i-list" viewBox="0 0 24 24"><rect x="3" y="4" width="4"
+                    height="4" rx="1.3" /><rect x="9" y="4.5" width="12"
+                    height="3" rx="1.5" /><rect x="3" y="10" width="4"
+                    height="4" rx="1.3" /><rect x="9" y="10.5" width="12"
+                    height="3" rx="1.5" /><rect x="3" y="16" width="4"
+                    height="4" rx="1.3" /><rect x="9" y="16.5" width="12"
+                    height="3" rx="1.5" /></symbol>
+            <symbol id="i-chart" viewBox="0 0 24 24"><rect x="4" y="11"
+                    width="4.5" height="9" rx="1.6" /><rect x="9.75" y="4"
+                    width="4.5" height="16" rx="1.6" /><rect x="15.5" y="8"
+                    width="4.5" height="12" rx="1.6" /></symbol>
+            <symbol id="i-stack" viewBox="0 0 24 24"><rect x="3" y="4"
+                    width="18" height="6.5" rx="3.25" /><rect x="3" y="13.5"
+                    width="18" height="6.5" rx="3.25" /></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path
+                    d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"
+                    stroke="currentColor" stroke-width="1"
+                    stroke-linejoin="round" /></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path
+                    d="M7 4.5v15a1 1 0 001.52.85l12-7.5a1 1 0 000-1.7l-12-7.5A1 1 0 007 4.5z" /></symbol>
+            <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12"
+                    r="6" /></symbol>
+            <symbol id="i-arrow" viewBox="0 0 24 24"><path
+                    d="M3.5 10h9.5V5.2l8.5 6.8-8.5 6.8V14H3.5z"
+                    stroke="currentColor" stroke-width="1.6"
+                    stroke-linejoin="round" /></symbol>
+            <symbol id="i-trophy" viewBox="0 0 24 24"><path
+                    d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z" /></symbol>
+            <symbol id="i-close" viewBox="0 0 24 24"><path
+                    d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                    stroke="currentColor" stroke-width="1.2"
+                    stroke-linejoin="round" /></symbol>
+            <symbol id="i-reset" viewBox="0 0 24 24"><path
+                    d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" /></symbol>
+            <symbol id="i-trash" viewBox="0 0 24 24"><path
+                    d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" /></symbol>
+            <symbol id="i-down" viewBox="0 0 24 24"><path
+                    d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" /></symbol>
+            <symbol id="i-up" viewBox="0 0 24 24"><path
+                    d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" /></symbol>
+            <symbol id="i-search" viewBox="0 0 24 24"><path
+                    d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" /></symbol>
+            <symbol id="i-exit" viewBox="0 0 24 24"><path
+                    d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 00-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2z" /></symbol>
+        </svg>
+
+        <div id="app">
+            <header class="nav-wrap">
+                <nav class="nav" aria-label="Main">
+                    <a class="brand" href="#checklist" draggable="false">
+                        <span class="tile"><svg class="ic"><use
+                                    href="#i-film" /></svg></span>
+                        <span>Marvel Marathon</span>
+                    </a>
+                    <div class="links">
+                        <a href="#checklist" data-link="checklist"
+                            draggable="false"><svg class="ic"><use
+                                    href="#i-list" /></svg><span>Checklist</span></a>
+                        <a href="#progress" data-link="progress"
+                            draggable="false"><svg class="ic"><use
+                                    href="#i-chart" /></svg><span>Progress</span></a>
+                        <a href="#data" data-link="data" draggable="false"><svg
+                                class="ic"><use
+                                    href="#i-stack" /></svg><span>Data</span></a>
+                    </div>
+                </nav>
+            </header>
+
+            <main id="scroller">
+                <div class="page">
+
+                    <!-- Checklist page -->
+                    <section data-view="checklist" hidden>
+                        <div class="head">
+                            <h1>Checklist</h1>
+                            <p>All 51 films in release order, from X-Men in 2000
+                                to Spider-Man: Brand New Day in 2026. The
+                                marathon starts on Saturday, Nov 28, 2026 at
+                                4:00 PM.</p>
+                        </div>
+
+                        <div class="group">
+                            <div class="gtitle"><h2>Guide</h2><span>Select the
+                                    circle on a film to change its
+                                    status</span></div>
+                            <div class="cards">
+                                <div class="card flex"><span
+                                        class="status static"
+                                        data-state="0"><span
+                                            class="water"></span></span><div><div
+                                            class="t">Not started</div><div
+                                            class="d">You have not begun this
+                                            film.</div></div></div>
+                                <div class="card flex"><span
+                                        class="status static"
+                                        data-state="1"><span class="water"><span
+                                                class="wave b"></span><span
+                                                class="wave a"></span></span></span><div><div
+                                            class="t">Watching</div><div
+                                            class="d">You are partway through
+                                            it.</div></div></div>
+                                <div class="card flex"><span
+                                        class="status static"
+                                        data-state="2"><span class="arrow"><svg
+                                                class="ic"><use
+                                                    href="#i-arrow" /></svg></span></span><div><div
+                                            class="t">Finished</div><div
+                                            class="d">You have watched it to the
+                                            end.</div></div></div>
+                                <div class="card flex"><span
+                                        class="pill m lg">Mandatory</span><div><div
+                                            class="d" style="margin-top:0">Six
+                                            films you should not skip. Their
+                                            rows pulse softly.</div></div></div>
+                                <div class="card flex"><span
+                                        class="pill lg">Optional</span><div><div
+                                            class="d"
+                                            style="margin-top:0">Everything else
+                                            on the list.</div></div></div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="gtitle"><h2>Films</h2><span
+                                    id="shownCount"></span></div>
+                            <div class="controls">
+                                <div class="input-wrap">
+                                    <svg class="ic"><use
+                                            href="#i-search" /></svg>
+                                    <input id="search" class="input" type="text"
+                                        placeholder="Search films"
+                                        autocomplete="off" spellcheck="false"
+                                        aria-label="Search films">
+                                </div>
+                                <div class="seg" data-seg="type">
+                                    <button type="button" data-v="all"
+                                        class="on">All</button>
+                                    <button type="button"
+                                        data-v="m">Mandatory</button>
+                                    <button type="button"
+                                        data-v="o">Optional</button>
+                                </div>
+                                <div class="seg" data-seg="uni">
+                                    <button type="button" data-v="all"
+                                        class="on">Both</button>
+                                    <button type="button"
+                                        data-v="MCU">MCU</button>
+                                    <button type="button" data-v="Fox">Fox
+                                        X-Men</button>
+                                </div>
+                                <button id="hideDone" class="toggle"
+                                    type="button" role="switch"
+                                    aria-checked="false"><span
+                                        class="track"><span
+                                            class="knob"></span></span><span>Hide
+                                        finished</span></button>
+                            </div>
+                            <hr class="sep">
+                            <ol id="list" class="list"></ol>
+                            <div id="empty" class="empty" hidden>No films match
+                                your filters.</div>
+                        </div>
+                    </section>
+
+                    <!-- Progress page -->
+                    <section data-view="progress" hidden>
+                        <div class="head">
+                            <h1>Progress</h1>
+                            <p>A summary of where the marathon stands right
+                                now.</p>
+                        </div>
+
+                        <div class="group">
+                            <div class="gtitle"><h2>Overview</h2></div>
+                            <div class="cards">
+                                <div class="card"><div
+                                        class="k">Finished</div><div class="v"
+                                        id="stDone">0</div></div>
+                                <div class="card"><div
+                                        class="k">Watching</div><div class="v"
+                                        id="stWatching">0</div></div>
+                                <div class="card"><div class="k">Not
+                                        started</div><div class="v"
+                                        id="stLeft">51</div></div>
+                                <div class="card"><div
+                                        class="k">Complete</div><div class="v"
+                                        id="stPct">0%</div></div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="gtitle"><h2>Completion</h2></div>
+                            <div class="cards"
+                                style="grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))">
+                                <div class="card"><div
+                                        class="bar-head"><span>Mandatory
+                                            films</span><span id="txtMand">0 of
+                                            6</span></div><div
+                                        class="track-bar"><div class="fill"
+                                            data-bar="mand"></div></div></div>
+                                <div class="card"><div
+                                        class="bar-head"><span>MCU
+                                            films</span><span id="txtMcu">0 of
+                                            38</span></div><div
+                                        class="track-bar"><div class="fill"
+                                            data-bar="mcu"></div></div></div>
+                                <div class="card"><div
+                                        class="bar-head"><span>Fox X-Men
+                                            films</span><span id="txtFox">0 of
+                                            13</span></div><div
+                                        class="track-bar"><div class="fill"
+                                            data-bar="fox"></div></div></div>
+                                <div class="card"><div
+                                        class="bar-head"><span>Entire
+                                            list</span><span id="txtAll">0 of
+                                            51</span></div><div
+                                        class="track-bar"><div class="fill"
+                                            data-bar="all"></div></div></div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="gtitle"><h2>Mandatory
+                                    films</h2><span>Right click a film for more
+                                    options</span></div>
+                            <div class="cards" id="mandCards"
+                                style="grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))"></div>
+                        </div>
+
+                        <div class="group">
+                            <div class="gtitle"><h2>Achievements</h2></div>
+                            <div class="cards"
+                                style="grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))">
+                                <div class="card flex ach" id="achMand"
+                                    role="button" tabindex="0"
+                                    aria-disabled="true">
+                                    <span class="tile"><svg class="ic"><use
+                                                href="#i-trophy" /></svg></span>
+                                    <div><div class="t">Mandatory
+                                            films</div><div class="d"
+                                            id="achMandSub">Finish all 6
+                                            mandatory films</div></div>
+                                </div>
+                                <div class="card flex ach" id="achAll"
+                                    role="button" tabindex="0"
+                                    aria-disabled="true">
+                                    <span class="tile"><svg class="ic"><use
+                                                href="#i-trophy" /></svg></span>
+                                    <div><div class="t">Entire list</div><div
+                                            class="d" id="achAllSub">Finish all
+                                            51 films</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Data page -->
+                    <section data-view="data" hidden>
+                        <div class="head">
+                            <h1>Data</h1>
+                            <p>Your statuses, finish dates, filters and last
+                                page are saved in this browser on this device.
+                                Nothing is sent anywhere.</p>
+                        </div>
+
+                        <div class="group">
+                            <div class="gtitle"><h2>Saved on this
+                                    device</h2></div>
+                            <div class="cards">
+                                <div class="card"><div class="k">Films
+                                        finished</div><div class="v sm"
+                                        id="dFinished">0 of 51</div></div>
+                                <div class="card"><div class="k">Last
+                                        saved</div><div class="v sm"
+                                        id="dSaved">Not yet</div></div>
+                                <div class="card"><div class="k">Storage
+                                        used</div><div class="v sm" id="dSize">0
+                                        KB</div></div>
+                            </div>
+                        </div>
+
+                        <div class="group">
+                            <div class="gtitle"><h2>Manage</h2></div>
+                            <div class="cards"
+                                style="grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))">
+                                <div class="card" data-ctxkind="export">
+                                    <div class="t">Export progress</div>
+                                    <div class="d">Download a backup file of
+                                        everything you have saved.</div>
+                                    <div class="actions"
+                                        style="margin-top:.9rem"><button
+                                            id="btnExport" class="btn primary"
+                                            type="button"><svg class="ic"><use
+                                                    href="#i-down" /></svg>Export</button></div>
+                                </div>
+                                <div class="card" data-ctxkind="import">
+                                    <div class="t">Import progress</div>
+                                    <div class="d">Restore statuses from a
+                                        backup file.</div>
+                                    <div class="actions"
+                                        style="margin-top:.9rem"><button
+                                            id="btnImport" class="btn"
+                                            type="button"><svg class="ic"><use
+                                                    href="#i-up" /></svg>Import</button></div>
+                                </div>
+                                <div class="card" data-ctxkind="reset">
+                                    <div class="t">Reset progress</div>
+                                    <div class="d">Set every film back to not
+                                        started.</div>
+                                    <div class="actions"
+                                        style="margin-top:.9rem"><button
+                                            id="btnReset" class="btn danger"
+                                            type="button"><svg class="ic"><use
+                                                    href="#i-reset" /></svg>Reset</button></div>
+                                </div>
+                            </div>
+                            <input id="file" type="file"
+                                accept="application/json,.json" hidden>
+                        </div>
+                    </section>
+
+                </div>
+            </main>
+        </div>
+
+        <!-- Mandatory celebration -->
+        <div id="mandCard" class="float-card" role="dialog"
+            aria-labelledby="mcTitle" data-ctxkind="float">
+            <div class="top"><button class="iconbtn" type="button" data-close
+                    aria-label="Close"><svg class="ic"><use
+                            href="#i-close" /></svg></button></div>
+            <div class="msg">
+                <span class="tile lg on"><svg class="ic"><use
+                            href="#i-trophy" /></svg></span>
+                <h3 id="mcTitle">All mandatory films finished</h3>
+                <p>Congratulations. You have watched all six mandatory films and
+                    you are ready for Avengers: Doomsday. The remaining films
+                    are optional, and finishing them all will complete the full
+                    list.</p>
+            </div>
+            <div class="foot"><button class="btn primary" type="button"
+                    data-close>Continue</button></div>
+        </div>
+
+        <!-- Full list celebration -->
+        <div id="grand" class="float-card" role="dialog"
+            aria-labelledby="gTitle" data-ctxkind="float">
+            <div class="top"><button class="iconbtn" type="button" data-close
+                    aria-label="Close"><svg class="ic"><use
+                            href="#i-close" /></svg></button></div>
+            <div class="msg">
+                <span class="tile lg on"><svg class="ic"><use
+                            href="#i-trophy" /></svg></span>
+                <h3 id="gTitle">Every film finished</h3>
+                <p>Congratulations. You completed all 51 films, from X-Men in
+                    2000 to Spider-Man: Brand New Day in 2026. Every mutant
+                    story and every MCU chapter is behind you, which is a
+                    remarkable thing to have done. Enjoy Avengers: Doomsday.</p>
+            </div>
+            <div class="stats">
+                <div class="card"><div class="k">Films watched</div><div
+                        class="v">51</div></div>
+                <div class="card"><div class="k">Mandatory</div><div class="v">6
+                        of 6</div></div>
+                <div class="card"><div class="k">MCU</div><div
+                        class="v">38</div></div>
+                <div class="card"><div class="k">Fox X-Men</div><div
+                        class="v">13</div></div>
+            </div>
+            <div class="foot">
+                <button id="gMore" class="btn" type="button">More
+                    confetti</button>
+                <button class="btn primary" type="button"
+                    data-close>Close</button>
+            </div>
+        </div>
+
+        <!-- Reset confirmation -->
+        <div id="dialog" class="float-card" role="dialog"
+            aria-labelledby="dlgTitle" data-ctxkind="float">
+            <div class="msg">
+                <h3 id="dlgTitle" style="font-size:1.2rem">Reset all
+                    progress?</h3>
+                <p>Every film will return to not started and all finish dates
+                    will be removed. This cannot be undone.</p>
+            </div>
+            <div class="foot">
+                <button id="dlgCancel" class="btn" type="button">Cancel</button>
+                <button id="dlgOk" class="btn danger"
+                    type="button">Reset</button>
+            </div>
+        </div>
+
+        <div id="ctx" class="ctx" role="menu"></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <canvas id="confetti"></canvas>
+
+        <script>
+(() => {
+  /* ---------- Film data, exact order from the table ---------- */
+  const RAW = [
+    ["X-Men",2000,"Fox"],["X2: X-Men United",2003,"Fox"],["X-Men: The Last Stand",2006,"Fox"],
+    ["Iron Man",2008,"MCU"],["The Incredible Hulk",2008,"MCU"],["X-Men Origins: Wolverine",2009,"Fox"],
+    ["Iron Man 2",2010,"MCU"],["Thor",2011,"MCU"],["X-Men: First Class",2011,"Fox"],
+    ["Captain America: The First Avenger",2011,"MCU"],["The Avengers",2012,"MCU"],["Iron Man 3",2013,"MCU"],
+    ["The Wolverine",2013,"Fox"],["Thor: The Dark World",2013,"MCU"],["Captain America: The Winter Soldier",2014,"MCU"],
+    ["X-Men: Days of Future Past",2014,"Fox"],["Guardians of the Galaxy",2014,"MCU"],["Avengers: Age of Ultron",2015,"MCU"],
+    ["Ant-Man",2015,"MCU"],["Deadpool",2016,"Fox"],["Captain America: Civil War",2016,"MCU"],
+    ["X-Men: Apocalypse",2016,"Fox"],["Doctor Strange",2016,"MCU"],["Logan",2017,"Fox"],
+    ["Guardians of the Galaxy Vol. 2",2017,"MCU"],["Spider-Man: Homecoming",2017,"MCU"],["Thor: Ragnarok",2017,"MCU"],
+    ["Black Panther",2018,"MCU"],["Avengers: Infinity War",2018,"MCU"],["Deadpool 2",2018,"Fox"],
+    ["Ant-Man and the Wasp",2018,"MCU"],["Captain Marvel",2019,"MCU"],["Avengers: Endgame",2019,"MCU",1],
+    ["Dark Phoenix",2019,"Fox"],["Spider-Man: Far From Home",2019,"MCU"],["The New Mutants",2020,"Fox"],
+    ["Black Widow",2021,"MCU"],["Shang-Chi and the Legend of the Ten Rings",2021,"MCU"],["Eternals",2021,"MCU"],
+    ["Spider-Man: No Way Home",2021,"MCU"],["Doctor Strange in the Multiverse of Madness",2022,"MCU",1],
+    ["Thor: Love and Thunder",2022,"MCU"],["Black Panther: Wakanda Forever",2022,"MCU"],
+    ["Ant-Man and the Wasp: Quantumania",2023,"MCU"],["Guardians of the Galaxy Vol. 3",2023,"MCU"],["The Marvels",2023,"MCU"],
+    ["Deadpool & Wolverine",2024,"MCU",1],["Captain America: Brave New World",2025,"MCU",1],["Thunderbolts*",2025,"MCU",1],
+    ["The Fantastic Four: First Steps",2025,"MCU",1],["Spider-Man: Brand New Day",2026,"MCU"]
+  ];
+  const MOVIES = RAW.map((r,i)=>({i,title:r[0],year:r[1],uni:r[2],must:!!r[3]}));
+  const TOTAL = MOVIES.length;
+  const MUST = MOVIES.filter(m=>m.must);
+  const MCU = MOVIES.filter(m=>m.uni==="MCU");
+  const FOX = MOVIES.filter(m=>m.uni==="Fox");
+  const LABELS = ["Not started","Watching","Finished"];
+  const PAGES = ["checklist","progress","data"];
+  const TITLES = {checklist:"Checklist",progress:"Progress",data:"Data"};
+  const KEY = "marvel-marathon-data-v2";
+  const OLD_KEY = "marvel-marathon-v1";
+
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const elOf = t => (t && t.nodeType===1) ? t : (t ? t.parentElement : null);
+  const icon = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+
+  /* ---------- Local storage ---------- */
+  function blank(){
+    return {states:new Array(TOTAL).fill(0), times:{}, savedAt:null,
+      prefs:{page:"checklist",type:"all",uni:"all",q:"",hideDone:false,scroll:{}}};
+  }
+  function sanitize(d,p){
+    if(!p || typeof p!=="object") return d;
+    if(Array.isArray(p.states) && p.states.length===TOTAL) d.states = p.states.map(v=>(v===1||v===2)?v:0);
+    if(p.times && typeof p.times==="object"){
+      Object.keys(p.times).forEach(k=>{
+        const i=+k, t=p.times[k];
+        if(Number.isInteger(i) && i>=0 && i<TOTAL && d.states[i]===2 && typeof t==="number") d.times[i]=t;
+      });
+    }
+    if(typeof p.savedAt==="number") d.savedAt=p.savedAt;
+    const q=p.prefs;
+    if(q && typeof q==="object"){
+      if(PAGES.includes(q.page)) d.prefs.page=q.page;
+      if(["all","m","o"].includes(q.type)) d.prefs.type=q.type;
+      if(["all","MCU","Fox"].includes(q.uni)) d.prefs.uni=q.uni;
+      if(typeof q.q==="string") d.prefs.q=q.q.slice(0,80);
+      if(typeof q.hideDone==="boolean") d.prefs.hideDone=q.hideDone;
+      if(q.scroll && typeof q.scroll==="object"){
+        PAGES.forEach(pg=>{ if(typeof q.scroll[pg]==="number") d.prefs.scroll[pg]=q.scroll[pg]; });
+      }
+    }
+    return d;
+  }
+  function load(){
+    const d = blank();
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(raw) return sanitize(d, JSON.parse(raw));
+      const old = localStorage.getItem(OLD_KEY);
+      if(old){
+        const s = JSON.parse(old);
+        if(Array.isArray(s) && s.length===TOTAL) d.states = s.map(v=>(v===1||v===2)?v:0);
+      }
+    }catch(e){}
+    return d;
+  }
+  let data = load();
+  let storageWarned = false;
+  function save(){
+    data.savedAt = Date.now();
+    try{
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }catch(e){
+      if(!storageWarned){ storageWarned = true; toast("Your browser did not allow saving on this device.","bad"); }
+    }
+    renderDataPage();
+  }
+  let saveTimer=null;
+  const saveSoon = () => { clearTimeout(saveTimer); saveTimer=setTimeout(save,250); };
+
+  /* ---------- Render film rows ---------- */
+  const list = $("#list");
+  const fmtDate = t => new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+
+  MOVIES.forEach(m=>{
+    const li = document.createElement("li");
+    li.className = "row" + (m.must?" mandatory":"");
+    li.dataset.i = m.i;
+    li.innerHTML = `
+      <span class="tile">${icon(m.must?"star":"film")}</span>
+      <div style="min-width:0">
+        <div class="name">${esc(m.title)}</div>
+        <div class="meta">
+          <span class="pill">${m.year}</span>
+          <span class="pill">${m.uni==="MCU"?"MCU":"Fox X-Men"}</span>
+          ${m.must?'<span class="pill m">Mandatory</span>':'<span class="pill">Optional</span>'}
+          <span class="when"></span>
+        </div>
+      </div>
+      <div class="slabel"></div>
+      <button class="status" type="button">
+        <span class="water"><span class="wave b"></span><span class="wave a"></span></span>
+        <span class="arrow">${icon("arrow")}</span>
+      </button>`;
+    list.appendChild(li);
+  });
+
+  // Mandatory cards on the progress page
+  const mandCards = $("#mandCards");
+  MUST.forEach(m=>{
+    const c = document.createElement("div");
+    c.className = "card flex mcard"; c.dataset.i = m.i;
+    c.style.justifyContent = "space-between";
+    c.innerHTML = `<div style="min-width:0"><div class="t">${esc(m.title)}</div><div class="d">${m.year}, ${m.uni==="MCU"?"MCU":"Fox X-Men"}</div></div><span class="pill lg s0">Not started</span>`;
+    mandCards.appendChild(c);
+  });
+
+  const rowEl = i => list.children[i];
+  const mandDone = () => MUST.every(m=>data.states[m.i]===2);
+  const allDone = () => data.states.every(v=>v===2);
+  const countDone = arr => arr.filter(m=>data.states[m.i]===2).length;
+
+  function applyRow(i){
+    const s = data.states[i], row = rowEl(i), btn = row.querySelector(".status");
+    row.dataset.state = s; btn.dataset.state = s;
+    row.querySelector(".slabel").textContent = LABELS[s];
+    row.querySelector(".when").textContent = (s===2 && data.times[i]) ? "Finished " + fmtDate(data.times[i]) : "";
+    btn.setAttribute("aria-label", `${MOVIES[i].title}: ${LABELS[s]}. Select to change.`);
+    const mc = mandCards.querySelector(`[data-i="${i}"]`);
+    if(mc){
+      const p = mc.querySelector(".pill");
+      p.className = "pill lg s"+s; p.textContent = LABELS[s];
+    }
+  }
+
+  /* ---------- Smooth progress bars ---------- */
+  const bars = {};
+  $$("[data-bar]").forEach(el=>{ bars[el.dataset.bar] = {el, v:0, t:0}; });
+  let barRaf=0, barLast=0;
+  function barFrame(ts){
+    const dt = Math.min(ts-barLast, 50); barLast = ts;
+    let moving = false;
+    Object.values(bars).forEach(b=>{
+      const d = b.t - b.v;
+      if(Math.abs(d) < 0.02){ b.v = b.t; }
+      else { b.v += d * (1 - Math.exp(-dt/320)); moving = true; }
+      b.el.style.width = b.v.toFixed(3) + "%";
+    });
+    if(moving) barRaf = requestAnimationFrame(barFrame); else barRaf = 0;
+  }
+  function setBar(key,pct){
+    bars[key].t = pct;
+    if(!barRaf){ barLast = performance.now(); barRaf = requestAnimationFrame(barFrame); }
+  }
+
+  /* ---------- Stats ---------- */
+  function updateStats(){
+    const done = data.states.filter(v=>v===2).length;
+    const watching = data.states.filter(v=>v===1).length;
+    const md = countDone(MUST), cd = countDone(MCU), fd = countDone(FOX);
+    $("#stDone").textContent = done;
+    $("#stWatching").textContent = watching;
+    $("#stLeft").textContent = data.states.filter(v=>v===0).length;
+    $("#stPct").textContent = Math.round(done/TOTAL*100) + "%";
+    $("#txtMand").textContent = `${md} of ${MUST.length}`;
+    $("#txtMcu").textContent = `${cd} of ${MCU.length}`;
+    $("#txtFox").textContent = `${fd} of ${FOX.length}`;
+    $("#txtAll").textContent = `${done} of ${TOTAL}`;
+    setBar("mand", md/MUST.length*100);
+    setBar("mcu", cd/MCU.length*100);
+    setBar("fox", fd/FOX.length*100);
+    setBar("all", done/TOTAL*100);
+
+    const mOk = md===MUST.length, aOk = done===TOTAL;
+    setAch("#achMand", mOk);
+    setAch("#achAll", aOk);
+    $("#achMandSub").textContent = mOk ? "Completed. Select to see the message again." : `Finish all 6 mandatory films (${md} of 6)`;
+    $("#achAllSub").textContent = aOk ? "Completed. Select to see the message again." : `Finish all 51 films (${done} of 51)`;
+  }
+  function setAch(sel,on){
+    const el = $(sel);
+    el.setAttribute("aria-disabled", on?"false":"true");
+    el.querySelector(".tile").classList.toggle("on", on);
+  }
+  function renderDataPage(){
+    const done = data.states.filter(v=>v===2).length;
+    $("#dFinished").textContent = `${done} of ${TOTAL}`;
+    $("#dSaved").textContent = data.savedAt ? new Date(data.savedAt).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}) : "Not yet";
+    let size = 0;
+    try{ const raw = localStorage.getItem(KEY); size = raw ? new Blob([raw]).size : 0; }catch(e){}
+    $("#dSize").textContent = (size/1024).toFixed(1) + " KB";
+  }
+
+  /* ---------- Status changes ---------- */
+  function setState(i,s){
+    const wasMand = mandDone(), wasAll = allDone();
+    data.states[i] = s;
+    if(s===2) data.times[i] = Date.now(); else delete data.times[i];
+    applyRow(i);
+    if(data.prefs.hideDone) applyFilters();
+    updateStats(); save();
+    const nowMand = mandDone(), nowAll = allDone();
+    if(nowAll && !wasAll) later(grandCelebration,350);
+    else if(nowMand && !wasMand) later(mandatoryCelebration,350);
+  }
+  list.addEventListener("click", e=>{
+    const btn = e.target.closest(".status"); if(!btn) return;
+    const i = +btn.closest(".row").dataset.i;
+    setState(i,(data.states[i]+1)%3);
+  });
+
+  /* ---------- Filters ---------- */
+  function applyFilters(){
+    const {type,uni,q,hideDone} = data.prefs;
+    const ql = q.trim().toLowerCase();
+    let shown = 0;
+    MOVIES.forEach(m=>{
+      const ok = (type==="all" || (type==="m"?m.must:!m.must))
+        && (uni==="all" || m.uni===uni)
+        && m.title.toLowerCase().includes(ql)
+        && !(hideDone && data.states[m.i]===2);
+      rowEl(m.i).hidden = !ok; if(ok) shown++;
+    });
+    $("#empty").hidden = shown>0;
+    $("#shownCount").textContent = `Showing ${shown} of ${TOTAL}`;
+  }
+  function syncControls(){
+    $$("[data-seg]").forEach(seg=>{
+      const key = seg.dataset.seg;
+      seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.v===data.prefs[key]));
+    });
+    $("#search").value = data.prefs.q;
+    $("#hideDone").setAttribute("aria-checked", String(data.prefs.hideDone));
+  }
+  $$("[data-seg]").forEach(seg=>{
+    seg.addEventListener("click", e=>{
+      const b = e.target.closest("button"); if(!b) return;
+      data.prefs[seg.dataset.seg] = b.dataset.v;
+      syncControls(); applyFilters(); save();
+    });
+  });
+  $("#search").addEventListener("input", e=>{ data.prefs.q = e.target.value; applyFilters(); saveSoon(); });
+  $("#hideDone").addEventListener("click", ()=>{
+    data.prefs.hideDone = !data.prefs.hideDone; syncControls(); applyFilters(); save();
+  });
+
+  /* ---------- Routing ---------- */
+  let current = null, targetTimer = null;
+  function showPage(p){
+    if(current) data.prefs.scroll[current] = $("#scroller").scrollTop;
+    current = p;
+    $$("[data-view]").forEach(v=>{ v.hidden = v.dataset.view!==p; });
+    $$("[data-link]").forEach(a=>{
+      const on = a.dataset.link===p;
+      a.classList.toggle("on", on);
+      if(on) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+    });
+    document.title = TITLES[p] + " | Marvel Marathon";
+    data.prefs.page = p;
+    $("#scroller").scrollTop = data.prefs.scroll[p] || 0;
+    save();
+  }
+  function route(){
+    let p = location.hash.slice(1);
+    if(!PAGES.includes(p)) p = data.prefs.page;
+    if(location.hash.slice(1)!==p) history.replaceState(null,"","#"+p);
+    showPage(p);
+  }
+  function go(p){
+    if(location.hash.slice(1)===p) route(); else location.hash = "#"+p;
+  }
+  addEventListener("hashchange", route);
+  let scrollTimer=null;
+  $("#scroller").addEventListener("scroll", ()=>{
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(()=>{ if(current){ data.prefs.scroll[current] = $("#scroller").scrollTop; save(); } },300);
+  });
+  function showInChecklist(i){
+    Object.assign(data.prefs,{type:"all",uni:"all",q:"",hideDone:false});
+    syncControls(); applyFilters();
+    if(current==="checklist") data.prefs.scroll.checklist = 0;
+    go("checklist");
+    setTimeout(()=>{
+      $$(".row.target").forEach(r=>r.classList.remove("target"));
+      const r = rowEl(i);
+      r.classList.add("target");
+      r.scrollIntoView({block:"center"});
+      clearTimeout(targetTimer);
+      targetTimer = setTimeout(()=>r.classList.remove("target"),4000);
+    },40);
+  }
+
+  /* ---------- Toast ---------- */
+  let toastTimer=null;
+  function toast(msg,kind="ok"){
+    const t = $("#toast");
+    t.textContent = msg; t.className = "toast show "+kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>{ t.className="toast"; },3400);
+  }
+
+  /* ---------- Export, import, reset ---------- */
+  function doExport(){
+    const blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "marvel-marathon-progress.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    toast("Progress exported.");
+  }
+  function doImport(){ $("#file").value=""; $("#file").click(); }
+  $("#file").addEventListener("change", e=>{
+    const f = e.target.files && e.target.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try{
+        const p = JSON.parse(rd.result);
+        if(!p || !Array.isArray(p.states) || p.states.length!==TOTAL) throw new Error("bad");
+        const d = sanitize(blank(), p);
+        data.states = d.states; data.times = d.times;
+        MOVIES.forEach(m=>applyRow(m.i));
+        applyFilters(); updateStats(); save();
+        toast("Progress imported.");
+      }catch(err){ toast("That file could not be imported.","bad"); }
+    };
+    rd.onerror = () => toast("That file could not be read.","bad");
+    rd.readAsText(f);
+  });
+  function openDialog(){ $("#dialog").classList.add("show"); $("#dlgCancel").focus(); }
+  function closeDialog(){ $("#dialog").classList.remove("show"); }
+  function doReset(){
+    data.states.fill(0); data.times = {};
+    MOVIES.forEach(m=>applyRow(m.i));
+    applyFilters(); updateStats(); save();
+    closeDialog(); toast("Progress reset.");
+  }
+  $("#btnExport").addEventListener("click", doExport);
+  $("#btnImport").addEventListener("click", doImport);
+  $("#btnReset").addEventListener("click", openDialog);
+  $("#dlgCancel").addEventListener("click", closeDialog);
+  $("#dlgOk").addEventListener("click", doReset);
+
+  /* ---------- Confetti ---------- */
+  const cv = $("#confetti"), ctx2 = cv.getContext("2d");
+  let W=0,H=0;
+  function resize(){ const dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx2.setTransform(dpr,0,0,dpr,0,0); }
+  addEventListener("resize", resize); resize();
+
+  const COLORS = ["#aac4e3","#cfe0f3","#7f9fc4","#9fd0aa","#c9e6cf","#ececec","#bdbdbd"];
+  const parts = []; let running = false;
+  const rnd = (a,b)=>a+Math.random()*(b-a);
+  const pick = a=>a[Math.floor(Math.random()*a.length)];
+  let timers = [];
+  const later = (fn,ms)=>{ const t=setTimeout(()=>{ timers=timers.filter(x=>x!==t); fn(); },ms); timers.push(t); return t; };
+  const every = (fn,ms,dur)=>{
+    const t=setInterval(fn,ms); timers.push(t);
+    const e=setTimeout(()=>{ clearInterval(t); timers=timers.filter(x=>x!==t&&x!==e); },dur); timers.push(e);
+  };
+  const stopTimers = ()=>{ timers.forEach(t=>{clearTimeout(t);clearInterval(t);}); timers=[]; };
+
+  function spawn(x,y,angle,speed,o){
+    parts.push({
+      x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+      size:rnd(o.min||7,o.max||13),color:pick(COLORS),shape:o.shape||pick(["rect","rect","strip","circle"]),
+      rot:rnd(0,6.28),vr:rnd(-.3,.3),wob:rnd(0,6.28),wobS:rnd(.05,.15),
+      g:o.g??.18,drag:o.drag??.985,life:1,decay:o.decay??0
+    });
+  }
+  function burst(x,y,n,o={}){
+    const spread=o.spread??Math.PI*2, base=o.angle??-Math.PI/2;
+    for(let k=0;k<n;k++){
+      const a = spread>=Math.PI*2 ? rnd(0,Math.PI*2) : base+rnd(-spread/2,spread/2);
+      spawn(x,y,a,rnd((o.speed||8)*.3,o.speed||8)*rnd(.7,1.3),o);
+    }
+    startLoop();
+  }
+  function cannon(side,n=70,power=1){
+    const x = side==="l"?-10:W+10, y=H*.85;
+    const angle = side==="l" ? -Math.PI/2+.55 : -Math.PI/2-.55;
+    burst(x,y,n,{angle,spread:.7,speed:(18+H/60)*power,g:.35,drag:.98});
+  }
+  function rain(n){
+    for(let k=0;k<n;k++) spawn(rnd(0,W),-20,Math.PI/2+rnd(-.4,.4),rnd(2,5),{g:.06,drag:.995,max:12});
+    startLoop();
+  }
+  function popBurst(x,y){
+    const n=70;
+    for(let k=0;k<n;k++) spawn(x,y,k/n*Math.PI*2+rnd(-.05,.05),rnd(3,9),{shape:"circle",min:4,max:8,g:.07,drag:.96,decay:.012});
+    startLoop();
+  }
+  function startLoop(){ if(!running){ running=true; requestAnimationFrame(tick); } }
+  function tick(){
+    ctx2.clearRect(0,0,W,H);
+    for(let k=parts.length-1;k>=0;k--){
+      const p = parts[k];
+      p.vx*=p.drag; p.vy=p.vy*p.drag+p.g; p.x+=p.vx+Math.sin(p.wob)*.6; p.y+=p.vy; p.rot+=p.vr; p.wob+=p.wobS;
+      if(p.decay) p.life-=p.decay;
+      if(p.y>H+40||p.life<=0||p.x<-80||p.x>W+80){ parts.splice(k,1); continue; }
+      ctx2.save(); ctx2.translate(p.x,p.y); ctx2.rotate(p.rot);
+      ctx2.globalAlpha = Math.max(0,Math.min(1,p.life)); ctx2.fillStyle = p.color;
+      const s=p.size, flip=Math.cos(p.wob*1.5);
+      if(p.shape==="rect"){ ctx2.scale(1,flip); ctx2.beginPath(); ctx2.roundRect(-s/2,-s/3,s,s*.66,2); ctx2.fill(); }
+      else if(p.shape==="strip"){ ctx2.scale(flip,1); ctx2.beginPath(); ctx2.roundRect(-s/6,-s,s/3,s*2,2); ctx2.fill(); }
+      else { ctx2.beginPath(); ctx2.arc(0,0,s/2,0,6.283); ctx2.fill(); }
+      ctx2.restore();
+    }
+    if(parts.length||timers.length) requestAnimationFrame(tick); else { running=false; ctx2.clearRect(0,0,W,H); }
+  }
+
+  /* ---------- Celebrations ---------- */
+  function mandatoryCelebration(){
+    stopTimers();
+    $("#mandCard").classList.add("show");
+    cannon("l",90); cannon("r",90);
+    later(()=>{cannon("l",70);cannon("r",70);},450);
+    later(()=>{cannon("l",60);cannon("r",60);},900);
+    every(()=>rain(8),160,2600);
+  }
+  function grandCelebration(){
+    stopTimers();
+    $("#mandCard").classList.remove("show");
+    $("#grand").classList.add("show");
+    const D = 14000;
+    for(let k=0;k<4;k++) later(()=>{cannon("l",120,1.1);cannon("r",120,1.1);},k*350);
+    every(()=>{cannon("l",60,1);cannon("r",60,1);},900,D);
+    every(()=>rain(14),120,D);
+    every(()=>popBurst(rnd(W*.12,W*.88),rnd(H*.12,H*.55)),360,D);
+    later(()=>burst(W/2,H*.4,260,{speed:20,g:.25,drag:.975}),600);
+    later(()=>burst(W/2,H*.4,200,{speed:15,g:.2}),1400);
+  }
+  function closeFloating(){
+    stopTimers();
+    $("#mandCard").classList.remove("show");
+    $("#grand").classList.remove("show");
+  }
+  $$("[data-close]").forEach(b=>b.addEventListener("click",closeFloating));
+  $("#gMore").addEventListener("click",()=>{
+    for(let k=0;k<6;k++) later(()=>popBurst(rnd(W*.1,W*.9),rnd(H*.1,H*.6)),k*180);
+    cannon("l",150,1.2); cannon("r",150,1.2); burst(W/2,H*.45,300,{speed:22,g:.25});
+  });
+  function achClick(sel,ok,fn){
+    const el=$(sel);
+    const run=()=>{ if(ok()) fn(); };
+    el.addEventListener("click",run);
+    el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); run(); } });
+  }
+  achClick("#achMand",mandDone,mandatoryCelebration);
+  achClick("#achAll",allDone,grandCelebration);
+
+  /* ---------- Custom context menu ---------- */
+  const menu = $("#ctx");
+  function closeMenu(){ menu.style.display="none"; menu.innerHTML=""; }
+  function openMenu(x,y,items){
+    menu.innerHTML = "";
+    items.forEach(it=>{
+      const b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role","menuitem");
+      b.innerHTML = icon(it.icon);
+      const s = document.createElement("span"); s.textContent = it.label; b.appendChild(s);
+      b.addEventListener("click",()=>{ closeMenu(); it.fn(); });
+      menu.appendChild(b);
+    });
+    menu.style.display = "flex"; menu.style.left="0px"; menu.style.top="0px";
+    const r = menu.getBoundingClientRect();
+    menu.style.left = Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";
+    menu.style.top  = Math.max(8,Math.min(y,innerHeight-r.height-8))+"px";
+  }
+  const STATE_ITEMS = [
+    {label:"Mark as not started",icon:"dot"},
+    {label:"Mark as watching",icon:"play"},
+    {label:"Mark as finished",icon:"check"}
+  ];
+  const stateItems = i => STATE_ITEMS.map((it,s)=>({...it,fn:()=>setState(i,s)})).filter((it,s)=>s!==data.states[i]);
+  const leave = () => {
+    try{ window.close(); }catch(e){}
+    setTimeout(()=>toast("This tab could not be closed from the page. You can close it from the browser.","bad"),400);
+  };
+
+  function actionsFor(t){
+    const el = elOf(t); if(!el) return [{label:"Leave",icon:"exit",fn:leave}];
+    let n;
+    if((n=el.closest(".row"))){ return stateItems(+n.dataset.i); }
+    if((n=el.closest(".mcard"))){
+      const i=+n.dataset.i;
+      return [{label:"Show in checklist",icon:"list",fn:()=>showInChecklist(i)}, ...stateItems(i)];
+    }
+    if((n=el.closest("#search"))){
+      return n.value ? [{label:"Clear search",icon:"close",fn:()=>{ data.prefs.q=""; syncControls(); applyFilters(); save(); }}]
+                     : [{label:"Leave",icon:"exit",fn:leave}];
+    }
+    if((n=el.closest("[data-seg] button"))){
+      const key=n.parentElement.dataset.seg, v=n.dataset.v;
+      return [{label:"Apply this filter",icon:"check",fn:()=>{ data.prefs[key]=v; syncControls(); applyFilters(); save(); }}];
+    }
+    if(el.closest("#hideDone")){
+      const on=data.prefs.hideDone;
+      return [{label:on?"Show finished films":"Hide finished films",icon:on?"list":"check",fn:()=>$("#hideDone").click()}];
+    }
+    if((n=el.closest("[data-link], .brand"))){
+      const p = n.dataset.link || "checklist";
+      return [{label:"Open "+TITLES[p].toLowerCase(),icon:"arrow",fn:()=>go(p)}];
+    }
+    if((n=el.closest(".ach"))){
+      const ok = n.id==="achMand" ? mandDone() : allDone();
+      return ok ? [{label:"See the message again",icon:"trophy",fn:()=> n.id==="achMand" ? mandatoryCelebration() : grandCelebration()}]
+                : [{label:"Leave",icon:"exit",fn:leave}];
+    }
+    if((n=el.closest("[data-ctxkind]"))){
+      const k = n.dataset.ctxkind;
+      if(k==="export") return [{label:"Export progress",icon:"down",fn:doExport}];
+      if(k==="import") return [{label:"Import progress",icon:"up",fn:doImport}];
+      if(k==="reset")  return [{label:"Reset progress",icon:"trash",fn:openDialog}];
+      if(k==="float"){
+        if(n.id==="dialog") return [{label:"Cancel",icon:"close",fn:closeDialog}];
+        return [{label:"Close",icon:"close",fn:closeFloating}];
+      }
+    }
+    return [{label:"Leave",icon:"exit",fn:leave}];
+  }
+
+  document.addEventListener("contextmenu", e=>{
+    e.preventDefault();
+    openMenu(e.clientX,e.clientY,actionsFor(e.target));
+  },true);
+  document.addEventListener("pointerdown", e=>{ if(!menu.contains(e.target)) closeMenu(); },true);
+  $("#scroller").addEventListener("scroll",closeMenu);
+  addEventListener("resize",closeMenu);
+  addEventListener("blur",closeMenu);
+
+  /* ---------- Interaction restrictions (deterrents only, not security) ---------- */
+  const isField = t => { const e=elOf(t); return !!(e && e.closest("input,textarea")); };
+  document.addEventListener("selectstart", e=>{ if(!isField(e.target)) e.preventDefault(); });
+  document.addEventListener("dragstart", e=>e.preventDefault());
+  document.addEventListener("copy", e=>{ if(!isField(e.target)) e.preventDefault(); });
+  document.addEventListener("cut", e=>{ if(!isField(e.target)) e.preventDefault(); });
+  document.addEventListener("selectionchange", ()=>{
+    const s = getSelection();
+    if(s && s.rangeCount && !s.isCollapsed && !isField(document.activeElement)) s.removeAllRanges();
+  });
+  addEventListener("keydown", e=>{
+    const ctrl = e.ctrlKey || e.metaKey;
+    const c = e.code;
+    const blocked =
+      e.key==="F12" ||
+      (ctrl && e.shiftKey && ["KeyI","KeyJ","KeyC","KeyK","KeyM"].includes(c)) ||
+      (e.metaKey && e.altKey && ["KeyI","KeyJ","KeyC","KeyU"].includes(c)) ||
+      (ctrl && !e.shiftKey && c==="KeyU") ||
+      (ctrl && c==="KeyA" && !isField(e.target));
+    if(blocked){ e.preventDefault(); e.stopPropagation(); return false; }
+    if(e.key==="Escape"){
+      closeMenu();
+      if($("#dialog").classList.contains("show")) closeDialog(); else closeFloating();
+    }
+  }, true);
+
+  /* ---------- Init ---------- */
+  MOVIES.forEach(m=>applyRow(m.i));
+  syncControls(); applyFilters(); updateStats(); renderDataPage();
+  route();
+})();
+</script>
+    </body>
+</html>
