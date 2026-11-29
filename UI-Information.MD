@@ -64,7 +64,7 @@ The app UI palette is gray, black, white and one accent. Green and red are reser
 
 - The app is a full height column: floating nav bar on top, a scroll container (`#scroller`) below it. The nav never overlaps content because content scrolls inside its own container.
 - Content width is capped at 56rem and centered.
-- The nav is a fully rounded pill, `.8rem` from the window edges, with the brand logo on the left and three page links on the right. The brand logo is `mm-logo.svg`, a Marvel-red rounded tile with a white double-M mark, shown at 2rem tall next to the "Marvel Marathon" text. A single white-hot lightning strike circles the tile and throws frequent, brief sparks; there is no shimmer. The `#still` asset variant and reduced-motion setting show the static mark.
+- The nav is a fully rounded pill, `.8rem` from the window edges, with the brand logo on the left and three page links on the right. The brand logo is `mm-logo.svg`, a Marvel-red rounded tile with a white double-M mark, shown at 2rem tall next to the "Marvel Marathon" text. A narrow red aura with a white core races around the rounded frame in a ShineBorder-style loop, accompanied by one orbiting lightning strike and frequent sparks. No highlight sweeps across the letters. The `#still` asset variant and reduced-motion setting show the static mark.
 - At 800px and below the brand text is hidden. At 580px and below inactive nav links collapse to icon only circles, and film rows drop the leading tile and the text status label. At 380px and below the active nav link is icon only too, so the logo and links fit. All nav links retain accessible names.
 
 ## Pages
@@ -133,7 +133,7 @@ Animation is kept to the minimum required by the product. The animations are:
 - Confetti.
 - A short fade and rise when a celebration or confirmation card appears.
 - Staggered fade of the four stat cards in the large celebration.
-- The brand logo's orbiting lightning strike and frequent sparks. The `#still` variant and reduced-motion setting disable this effect.
+- The brand logo's fast ShineBorder-style red-and-white frame highlight, orbiting lightning strike, and frequent sparks. The `#still` variant and reduced-motion setting disable the animation.
 
 There are no hover animations. The logo is the only continuous decorative motion.
 
