@@ -714,12 +714,14 @@
     }
 
     svg.universe-logo.marvel-mark {
-      font-size: 26px;
+      font-size: 30px;
     }
 
-    svg.universe-logo.xmen-mark-svg {
-      height: 20px;
+    img.universe-logo.xmen-mark {
+      height: 26px;
       width: auto;
+      max-width: 104px;
+      object-fit: contain;
     }
 
     .universe-mark {
@@ -731,16 +733,16 @@
     }
 
     .seg button[data-universe-logo] {
-      min-width: 52px;
+      min-width: 56px;
       padding: 0 9px;
     }
 
     .seg button[data-universe-logo] svg.universe-logo.marvel-mark {
-      font-size: 26px;
+      font-size: 27px;
     }
 
-    .seg button[data-universe-logo] svg.universe-logo.xmen-mark-svg {
-      height: 21px;
+    .seg button[data-universe-logo] img.universe-logo.xmen-mark {
+      height: 23px;
     }
 
     .sep {
@@ -2108,8 +2110,8 @@
     };
 
     const icon = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
-    const MARVEL_MARK = `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="#ff0000" class="universe-logo marvel-mark" role="img" aria-label="Marvel"><path fill="#ff0000" d="M11.5 9.826h-.01V12a.65.65 0 0 0 .287-.069a1.08 1.08 0 0 0 .528-1.03c0-1.047-.713-1.076-.805-1.075M2 7.975v8.05h20v-8.05Zm16.925 4.637h-1.094v1.55h1.094v1.215h-2.3V9.251l-.971 6.126h-1.421l-.726-4.347a1.96 1.96 0 0 1-.713 1.722l.769 2.621h-1.2l-.586-2.237l-.284.041v2.194H9.182l-.142-1.04h-.955l-.142 1.04H5.589V12.12l-.547 3.257h-.649l-.556-3.257v3.257h-1.22V8.619h1.55l.544 3.492l.559-3.492h1.549v6.215l.932-6.216H9.37l.9 6v-6h1.238a1.96 1.96 0 0 1 1.763 1.1l-.138-1.1h1.236l.558 4.116l.573-4.115h3.428v1.232h-1.097v1.527h1.094Zm2.46 2.764h-2.249V8.618h1.211v5.543h1.038Zm-13.156-2.11h.683l-.348-2.89Z"/></svg>`;
-    const X_MEN_MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 26" class="universe-logo xmen-mark-svg" role="img" aria-label="X-Men"><rect x="0.5" y="1" width="87" height="24" rx="12" fill="#ffcc00"/><circle cx="13.5" cy="13" r="9.2" fill="#141414"/><path d="M9.3 8.8L17.7 17.2M17.7 8.8L9.3 17.2" stroke="#ffcc00" stroke-width="2.5" stroke-linecap="round"/><text x="52" y="17.5" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif" font-weight="600" font-size="12.8" fill="#141414">X-Men</text></svg>`;
+    const MARVEL_MARK = `<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="#ff0000" class="universe-logo marvel-mark" role="img" aria-label="Marvel"><title fill="#ff0000">marvel</title><path fill="#ff0000" d="M11.5 9.826h-.01V12a.65.65 0 0 0 .287-.069a1.08 1.08 0 0 0 .528-1.03c0-1.047-.713-1.076-.805-1.075M2 7.975v8.05h20v-8.05Zm16.925 4.637h-1.094v1.55h1.094v1.215h-2.3V9.251l-.971 6.126h-1.421l-.726-4.347a1.96 1.96 0 0 1-.713 1.722l.769 2.621h-1.2l-.586-2.237l-.284.041v2.194H9.182l-.142-1.04h-.955l-.142 1.04H5.589V12.12l-.547 3.257h-.649l-.556-3.257v3.257h-1.22V8.619h1.55l.544 3.492l.559-3.492h1.549v6.215l.932-6.216H9.37l.9 6v-6h1.238a1.96 1.96 0 0 1 1.763 1.1l-.138-1.1h1.236l.558 4.116l.573-4.115h3.428v1.232h-1.097v1.527h1.094Zm2.46 2.764h-2.249V8.618h1.211v5.543h1.038Zm-13.156-2.11h.683l-.348-2.89Z"/></svg>`;
+    const X_MEN_MARK = `<img class="universe-logo xmen-mark" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/X-Men_logo.svg" alt="X-Men" decoding="async">`;
     const universeLogo = uni => uni === "MCU" ? MARVEL_MARK : X_MEN_MARK;
     $$("[data-universe-logo]").forEach(el => { el.innerHTML = universeLogo(el.dataset.universeLogo); });
 
@@ -3819,6 +3821,16 @@
     prevFilterSignature = "";
     renderAt(0, 0, 0, true);
     syncPlayerUI();
+
+    const recalibrateInPlace = () => {
+      calibrateWaypoints();
+      prevActiveView = "";
+      prevSceneKey = "";
+      renderAt(currentTime, currentTime, 0, playing);
+    };
+    const foxBtnImg = $("#btnUniFox img");
+    if (foxBtnImg) foxBtnImg.addEventListener("load", recalibrateInPlace, { once: true });
+    addEventListener("load", recalibrateInPlace, { once: true });
     requestAnimationFrame(ts => {
       lastRafTs = ts;
       fireAudioRange(0, 0.05);
