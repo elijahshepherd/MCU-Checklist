@@ -8,7 +8,7 @@ A single page, backend free movie checklist for 51 films (13 Fox X-Men and 38 MC
 
 ## Page icon
 
-The page icon is `favicon.svg`, the filled checkmark badge on a flat black rounded tile. The badge is white, the tile is `--bg` black with a one third corner radius, and everything is flat with no gradient or shadow. The same badge is the icon of the finished state, registered in the sprite as `i-checkmark-filled`.
+The page icon is `favicon.svg`, the static MM mark from `mm-logo.svg` on a flat Marvel red rounded tile. The tile is `#ED1D24` with a white double M, flat with no gradient, shadow, glow, shine or animation, so it stays legible at tab size. It uses the same M path as `mm-logo.svg`, set on a square 64 viewBox so the wide brand tile fits the square tab icon. The filled checkmark badge is no longer the page icon. It remains the icon of the finished state, registered in the sprite as `i-checkmark-filled`.
 
 ## Design priorities
 
