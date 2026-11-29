@@ -14,22 +14,24 @@ The page icon is `favicon.svg`, the filled checkmark badge on a flat black round
 
 Highest priority, never broken:
 - Rounded design. Every surface, control, container, menu, input, scrollbar thumb and bar has rounded corners. There are no square edges.
-- No glass. Interface surfaces are solid and opaque, without translucency or blur. The logo's lightning glow is a contained brand effect, not a UI surface.
+- No glass. Interface surfaces are solid and opaque, without translucency or blur. The logo's shine glow is a contained brand effect, not a UI surface.
 - Nested cards. Groups of related information sit in one outer card and each separate piece of information sits in its own inner card that looks like a button.
-- Matte surfaces. UI surfaces are flat and understated; the logo's glow stays local to the lightning.
+- Matte surfaces. UI surfaces are flat and understated; the logo's glow stays local to its frame shine.
 
 Second priority:
 - Borders are avoided. None are used on cards. The only outlines are the keyboard focus outline and the temporary "show in checklist" target outline, both in the accent color.
-- No hover effects of any kind. There are no `:hover` rules and no transitions on interactive elements. The pointer cursor is the only hover feedback.
+- No hover effects on cards, rows, links or controls. The pointer cursor is the only feedback there. The one hover reveal is the brand: hovering the logo eases the "Marvel Marathon" wordmark out beside it. It is limited to devices with a real pointer, so touch screens never depend on it.
+- The brand wordmark uses the normal text color (`--text`). No saturated or decorative color is introduced by the reveal.
 - Status colors are soft and muted: soft green for success and finished, soft red for errors and destructive actions.
 
 Additional rules:
-- CSS shadows are disabled globally with `box-shadow: none !important` and `text-shadow: none !important`; the logo alone uses an SVG blur glow for its lightning.
-- No gradients in the interface. The logo alone uses a local SVG radial gradient for its lightning corona.
+- CSS shadows are disabled globally with `box-shadow: none !important` and `text-shadow: none !important`; the logo alone uses an SVG blur glow on its frame shine.
+- No gradients in the interface. The logo alone uses a small SVG blur on its frame shine.
 - No em dashes in any text.
 - No all caps text, no uppercase transforms, no letter spacing tricks.
 - No numbered card or section labels. Films are not numbered on screen. Their order is the order of the list.
 - Icons are filled inline SVG symbols from a sprite at the top of the body. No Unicode symbols, no emoji, no outlined icons.
+- The app has no canvas or particle effects. The brand reveal is pure CSS.
 - Everything is strictly 2D.
 
 ## Color tokens
@@ -50,7 +52,7 @@ Additional rules:
 | `--ok` / `--ok-bg` | `#9fd0aa` / `#1f2e24` | Success and finished |
 | `--bad` / `--bad-bg` | `#e3a8a8` / `#352424` | Errors and reset |
 
-The app UI palette is gray, black, white and one accent. Green and red are reserved for meaningful status states. The MM brand mark is separate: a Marvel red (`#ED1D24`) tile with white letters and a contained SVG effect of white lightning, halo and sparks, without shimmer.
+The app UI palette is gray, black, white and one accent. Green and red are reserved for meaningful status states. The MM brand mark is separate: a Marvel red (`#ED1D24`) tile with white letters and one contained SVG shine that runs around its border.
 
 ## Typography and sizing
 
@@ -64,8 +66,8 @@ The app UI palette is gray, black, white and one accent. Green and red are reser
 
 - The app is a full height column: floating nav bar on top, a scroll container (`#scroller`) below it. The nav never overlaps content because content scrolls inside its own container.
 - Content width is capped at 56rem and centered.
-- The nav is a fully rounded pill, `.8rem` from the window edges, with the brand logo on the left and three page links on the right. The brand logo is `mm-logo.svg`, a Marvel-red rounded tile with a white double-M mark, shown at 2rem tall next to the "Marvel Marathon" text. A narrow red aura with a white core races around the rounded frame in a ShineBorder-style loop, accompanied by one orbiting lightning strike and frequent sparks. No highlight sweeps across the letters. The `#still` asset variant and reduced-motion setting show the static mark.
-- At 800px and below the brand text is hidden. At 580px and below inactive nav links collapse to icon only circles, and film rows drop the leading tile and the text status label. At 380px and below the active nav link is icon only too, so the logo and links fit. All nav links retain accessible names.
+- The nav is a fully rounded pill, `.8rem` from the window edges, with the brand on the left and three page links on the right. The brand is `mm-logo.svg` alone, a Marvel-red rounded tile with a white double-M mark, shown at 2rem tall. It stays about `2.5rem` wide, so the logo alone leaves the pill uncluttered. One red-and-white shine runs quickly around the rounded frame in a ShineBorder-style loop: a soft red aura carries a bright white core, and the track hugs the tile border so the whole shine stays visible. Inside the tile one slow, matte white shimmer band passes across the red, clipped to the rounded tile and held back to a low opacity so it reads as a soft sheen rather than glass. Nothing orbits the mark and no highlight sweeps across the letters. The `#still` asset variant and reduced-motion setting show the static mark.
+- The wordmark is hidden at rest on every width. On devices with a real pointer, hovering or focusing the logo eases "Marvel Marathon" out beside it in about `0.26s`, with a short offset that settles as it lands. It stays out for as long as the pointer or focus remains and only retracts on hover out or focus out, so it never times out on its own. At 580px and below inactive nav links collapse to icon only circles, and film rows drop the leading tile and the text status label. At 380px and below the active nav link is icon only too, so the logo and links fit. All nav links retain accessible names.
 
 ## Pages
 
@@ -133,9 +135,12 @@ Animation is kept to the minimum required by the product. The animations are:
 - Confetti.
 - A short fade and rise when a celebration or confirmation card appears.
 - Staggered fade of the four stat cards in the large celebration.
-- The brand logo's fast ShineBorder-style red-and-white frame highlight, orbiting lightning strike, and frequent sparks. The `#still` variant and reduced-motion setting disable the animation.
+- The brand logo's fast ShineBorder-style red-and-white frame highlight, a lap in about 2.2 seconds, with no orbiting elements.
+- The brand logo's slow matte white shimmer inside the tile, a pass in about 5.4 seconds.
+- The brand reveal: on pointer hover or keyboard focus "Marvel Marathon" eases out beside the logo in about 0.26 seconds and retracts in about 0.2 seconds when the pointer or focus leaves.
+- There is no particle or canvas effect. The `prefers-reduced-motion` setting disables the reveal transition, so the word appears without motion.
 
-There are no hover animations. The logo is the only continuous decorative motion.
+The logo's frame shine and inner shimmer are the only continuous decorative motion. The wordmark reveal is the only hover animation in the app.
 
 ## Controls
 
