@@ -21,10 +21,10 @@
     --sep:#343434;
     --text:#ececec;
     --muted:#9b9b9b;
-    --accent:#aac4e3;
-    --accent-deep:#7f9fc4;
-    --accent-ink:#13202f;
-    --accent-bg:#233245;
+    --accent:#f29b9d;
+    --accent-deep:#d47a7c;
+    --accent-ink:#4a1a1b;
+    --accent-bg:#3a1a1b;
     --ok:#9fd0aa;
     --ok-bg:#1f2e24;
     --bad:#e3a8a8;
@@ -140,31 +140,30 @@
   .row .when{font-size:.72rem;color:var(--muted);margin-left:.2rem}
   .slabel{font-size:.78rem;color:var(--muted);min-width:5rem;text-align:right}
   .row[data-state="1"] .slabel{color:var(--accent)}
-  .row[data-state="2"] .slabel{color:var(--ok)}
+  .row[data-state="2"] .slabel{color:white;background:linear-gradient(90deg,white 30%,#f29b9d 80%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 
-  .row.mandatory{animation:pulseRow 2.6s ease-in-out infinite}
-  .row.mandatory .tile{background:var(--accent);color:var(--accent-ink);animation:pulseTile 2.6s ease-in-out infinite}
-  .row.mandatory[data-state="2"]{animation-name:pulseRowOk}
-  @keyframes pulseRow{0%,100%{background-color:#1b2737}50%{background-color:#0f161f}}
-  @keyframes pulseRowOk{0%,100%{background-color:#1a2c20}50%{background-color:#0f1812}}
-  @keyframes pulseTile{0%,100%{background-color:#aac4e3}50%{background-color:#6f8cae}}
+  .row.mandatory .tile{background:var(--accent);color:var(--accent-ink)}
 
   .status{position:relative;width:2.9rem;height:2.9rem;border-radius:50%;border:0;padding:0;background:var(--g3);overflow:hidden;isolation:isolate;flex:none}
   .status[data-state="1"]{background:#1f2b3a}
-  .status[data-state="2"]{background:var(--ok-bg)}
+  .status[data-state="2"]{background:var(--accent)}
   .status .water{position:absolute;inset:0;display:none}
   .status[data-state="1"] .water{display:block}
-  .status .done{position:absolute;inset:0;display:none;place-items:center;color:var(--ok)}
+  .status .done{position:absolute;inset:0;display:none;place-items:center}
   .status[data-state="2"] .done{display:grid}
   .status .done .ic{width:1.8rem;height:1.8rem}
-  .fin .fin-check{fill:var(--ok-bg);transform-box:fill-box;transform-origin:center}
+  .fin .fin-badge{fill:#b85c5e}
+  .fin .fin-check{fill:white;transform-box:fill-box;transform-origin:center}
   .done.play .fin-check{animation:finDraw .45s ease-out both,finHop .35s .45s ease-in-out both}
   @keyframes finDraw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
   @keyframes finHop{0%,100%{transform:translateY(0)}45%{transform:translateY(-18%)}}
   .status.static{pointer-events:none}
+  .status.static[data-state="2"]{background:var(--accent)}
+  .status.static[data-state="2"] .done{display:grid}
+  .status.static .fin-badge{fill:#b85c5e}
   .wave{position:absolute;left:0;width:200%;height:100%;background-repeat:repeat-x;background-size:50% 100%;animation:waveMove 2.6s linear infinite}
-  .wave.a{top:12%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45C12.5 35 37.5 35 50 45S87.5 55 100 45V100H0Z' fill='%23aac4e3'/%3E%3C/svg%3E")}
-  .wave.b{top:-6%;animation-duration:4.2s;animation-direction:reverse;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45C12.5 35 37.5 35 50 45S87.5 55 100 45V100H0Z' fill='%237f9fc4'/%3E%3C/svg%3E")}
+  .wave.a{top:12%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45C12.5 35 37.5 35 50 45S87.5 55 100 45V100H0Z' fill='%23f29b9d'/%3E%3C/svg%3E")}
+  .wave.b{top:-6%;animation-duration:4.2s;animation-direction:reverse;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45C12.5 35 37.5 35 50 45S87.5 55 100 45V100H0Z' fill='%23d47a7c'/%3E%3C/svg%3E")}
   @keyframes waveMove{to{transform:translateX(-50%)}}
 
   .empty{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 1rem}
@@ -983,7 +982,7 @@
   function resize(){ const dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx2.setTransform(dpr,0,0,dpr,0,0); }
   addEventListener("resize", resize); resize();
 
-  const COLORS = ["#aac4e3","#cfe0f3","#7f9fc4","#9fd0aa","#c9e6cf","#ececec","#bdbdbd"];
+  const COLORS = ["#f29b9d","#f7c8c8","#d47a7c","#9fd0aa","#c9e6cf","#ececec","#bdbdbd"];
   const parts = []; let running = false;
   const rnd = (a,b)=>a+Math.random()*(b-a);
   const pick = a=>a[Math.floor(Math.random()*a.length)];

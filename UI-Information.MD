@@ -45,14 +45,14 @@ Additional rules:
 | `--sep` | `#343434` | Separator line |
 | `--text` | `#ececec` | Main text |
 | `--muted` | `#9b9b9b` | Secondary text |
-| `--accent` | `#aac4e3` | The single accent, soft pastel blue |
-| `--accent-deep` | `#7f9fc4` | Back wave layer |
-| `--accent-ink` | `#13202f` | Text on accent surfaces |
-| `--accent-bg` | `#233245` | Watching pill background |
+| `--accent` | `#f29b9d` | The single accent, soft pastel Marvel red |
+| `--accent-deep` | `#d47a7c` | Back wave layer |
+| `--accent-ink` | `#4a1a1b` | Text on accent surfaces |
+| `--accent-bg` | `#3a1a1b` | Watching pill background |
 | `--ok` / `--ok-bg` | `#9fd0aa` / `#1f2e24` | Success and finished |
 | `--bad` / `--bad-bg` | `#e3a8a8` / `#352424` | Errors and reset |
 
-The app UI palette is gray, black, white and one accent. Green and red are reserved for meaningful status states. The MM brand mark is separate: a Marvel red (`#ED1D24`) tile with white letters and one contained SVG shine that runs around its border.
+The app UI palette is gray, black, white and one accent. Green and red are reserved for meaningful status states. The MM brand mark is separate: a Marvel red (`#ED1D24`) tile with white letters and one contained SVG shine that runs around its border. The accent is a pastel variant of the Marvel red.
 
 ## Typography and sizing
 
@@ -99,8 +99,8 @@ They stand out through the accent tile, the accent Mandatory pill, and a continu
 
 A 2.9rem circle that cycles on each press: not started, watching, finished, then back to not started. Every button is independent.
 - Not started: blank circle on `--g3`.
-- Watching: dark blue circle with two flat wave layers (`#aac4e3` front and `#7f9fc4` back) moving horizontally in opposite directions at 2.6s and 4.2s. The waves are clipped to the circle.
-- Finished: soft green circle with the filled checkmark badge in `--ok`. The badge appears at once. When a film becomes finished, the check draws in inside the badge from left to right, hops up once, settles back down, and then stays still. The check is the button background color showing through the badge, so the badge and its check are drawn as separate parts on the finished button.
+- Watching: dark red circle with two flat wave layers (`#f29b9d` front and `#d47a7c` back) moving horizontally in opposite directions at 2.6s and 4.2s. The waves are clipped to the circle.
+- Finished: accent circle with a white checkmark. The check draws in from left to right, hops up once, settles back down, and stays still.
 
 Finishing sets a timestamp. Moving back to another state removes it.
 
@@ -122,7 +122,7 @@ These run automatically when the condition becomes true by changing a status.
 - All six mandatory films finished: a confetti cannon burst from both sides, a short confetti rain, and a centered card with a short congratulatory message and a Continue button.
 - All 51 films finished: a much larger sequence for about 14 seconds with repeated side cannons, continuous rain, circle bursts, and two large center bursts. A larger centered card fades in with a congratulatory message and four nested stat cards that fade in one after another. A More confetti button adds more bursts.
 - If the final click completes both conditions at once, only the larger celebration plays.
-- Confetti colors come only from the accent range, soft green, white and gray. No shadows or glows are drawn.
+- Confetti colors come only from the accent range (pastel Marvel red), soft green, white and gray. No shadows or glows are drawn.
 - The celebration cards are solid, rounded, have no backdrop, and can be closed with the close button, the footer button, or Escape.
 
 ## Animation inventory
