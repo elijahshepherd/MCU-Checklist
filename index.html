@@ -237,6 +237,23 @@
   }
   .empty{text-align:center;color:var(--muted);font-size:.9rem;padding:2rem 1rem}
 
+  /* Legal document. Text only, with no icons or decorative elements. */
+  .legal-doc{background:var(--g1);border-radius:1.6rem;padding:1.5rem 1.6rem 1.7rem}
+  .legal-doc-title{font-size:1.35rem;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+  .legal-meta{font-size:.78rem;color:var(--muted);margin-top:.45rem}
+  .legal-preamble{font-size:.88rem;line-height:1.65;color:#d6d6d6;margin-top:1rem}
+  .legal-section{margin-top:1.6rem}
+  .legal-section h3{font-size:1.05rem;font-weight:600;line-height:1.35}
+  .legal-subsection{margin-top:1.05rem}
+  .legal-subsection h4{font-size:.92rem;font-weight:600;line-height:1.4}
+  .legal-subsection p{font-size:.88rem;line-height:1.65;color:#d6d6d6;margin-top:.45rem}
+  .legal-doc a{color:var(--text);text-decoration:underline;text-decoration-color:#5f5f5f;text-underline-offset:.16em}
+  .legal-signoff{margin-top:1.6rem;font-size:.88rem;line-height:1.65;color:#d6d6d6}
+  @media (max-width:580px){
+    .legal-doc{padding:1.2rem 1.1rem 1.35rem}
+    .legal-doc-title{font-size:1.2rem}
+  }
+
   .bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-size:.88rem}
   .bar-head span:last-child{color:var(--muted);font-size:.8rem;white-space:nowrap}
   .track-bar{height:.75rem;border-radius:999px;background:#0f0f0f;margin-top:.8rem;overflow:hidden}
@@ -629,114 +646,239 @@
                     <section data-view="legal" hidden>
                         <div class="head">
                             <h1>Legal</h1>
-                            <p>A personal, fan-made marathon tracker. It is not
-                                affiliated with, endorsed by, or sponsored by
-                                Marvel, Disney, or any studio.</p>
+                            <p>Terms of use and legal notice for this website.
+                                Please read these terms carefully before using
+                                the website.</p>
                         </div>
 
-                        <div class="group">
-                            <div class="gtitle"><h2>Ownership</h2></div>
-                            <div class="cards"
-                                style="grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))">
-                                <div class="card flex">
-                                    <span class="tile"><svg class="ic"><use
-                                                href="#i-shield" /></svg></span>
-                                    <div>
-                                        <div class="t">Fan project</div>
-                                        <div class="d">Made for personal use to
-                                            plan a marathon. Film titles, names
-                                            and marks belong to their
-                                            owners.</div>
-                                    </div>
-                                </div>
-                                <div class="card flex">
-                                    <span class="tile"><svg class="ic"><use
-                                                href="#i-film" /></svg></span>
-                                    <div>
-                                        <div class="t">Film titles and
-                                            logos</div>
-                                        <div class="d">Titles, release years
-                                            and universe marks appear only to
-                                            identify films in the list.</div>
-                                    </div>
-                                </div>
-                                <div class="card flex">
-                                    <span class="tile"><svg class="ic"><use
-                                                href="#i-scale" /></svg></span>
-                                    <div>
-                                        <div class="t">Marvel and X-Men</div>
-                                        <div class="d">Marvel and its film
-                                            titles are trademarks of Marvel
-                                            Characters, Inc. The X-Men logo is a
-                                            <a href="https://commons.wikimedia.org/wiki/File:X-Men_logo.svg"
-                                                target="_blank"
-                                                rel="noopener noreferrer">public
-                                                domain file</a> from Wikimedia
-                                            Commons.</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <article class="legal-doc" aria-labelledby="legal-doc-title">
+                            <h2 class="legal-doc-title" id="legal-doc-title">Terms of Use and Legal Notice</h2>
+                            <p class="legal-meta">Last updated: November 29, 2026</p>
+                            <p class="legal-preamble">This document sets out the terms under which this website may be accessed and used. By accessing or using the website, you agree to these terms. If you do not agree to these terms, you must not use the website. These terms apply to the website as a whole, including its pages, content, design, and underlying code, except where a different provision is stated expressly.</p>
 
-                        <div class="group">
-                            <div class="gtitle"><h2>Your data</h2></div>
-                            <div class="cards"
-                                style="grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))">
-                                <div class="card flex">
-                                    <span class="tile"><svg class="ic"><use
-                                                href="#i-stack" /></svg></span>
-                                    <div>
-                                        <div class="t">Stored on this
-                                            device</div>
-                                        <div class="d">Statuses, finish dates
-                                            and settings sit in this browser
-                                            only. They are never sent
-                                            anywhere.</div>
-                                    </div>
-                                </div>
-                                <div class="card flex">
-                                    <span class="tile"><svg class="ic"><use
-                                                href="#i-trash" /></svg></span>
-                                    <div>
-                                        <div class="t">You stay in
-                                            control</div>
-                                        <div class="d">Export a backup at any
-                                            time, or reset the progress and clear
-                                            it from the Data page.</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                            <section class="legal-section" aria-labelledby="legal-s1">
+                                <h3 id="legal-s1">1. Project Ownership and Creator</h3>
 
-                        <div class="group">
-                            <div class="gtitle"><h2>Terms</h2><span>Short and
-                                    plain</span></div>
-                            <div class="cards" style="grid-template-columns:1fr">
-                                <div class="card">
-                                    <div class="t">No warranty</div>
-                                    <div class="d">The page is provided as is,
-                                        with no warranty. Film order, dates and
-                                        recommendations are a guide and can
-                                        change.</div>
+                                <div class="legal-subsection">
+                                    <h4>1.1 Creator and developer</h4>
+                                    <p>This website was created and developed by Elijah Shepherd. Elijah Shepherd is the sole creator and developer of the website and is responsible for its original design, content, and implementation, subject to the third-party rights described in Section 5.</p>
                                 </div>
-                                <div class="card">
-                                    <div class="t">No tracking</div>
-                                    <div class="d">No accounts, no analytics and
-                                        no tracking. The page loads a typeface,
-                                        p5.js, Tailwind and the X-Men logo from
-                                        their own servers, so those hosts see a
-                                        normal request. Your progress is never
-                                        part of it.</div>
+
+                                <div class="legal-subsection">
+                                    <h4>1.2 Nature of the work</h4>
+                                    <p>The website consists of original work created by Elijah Shepherd, including original source code, software structure, visual design, layout, arrangement of content, text, and implementation details, where applicable. References in these terms to the website include that original work.</p>
                                 </div>
-                                <div class="card">
-                                    <div class="t">No affiliation</div>
-                                    <div class="d">A title or logo here does not
-                                        imply any partnership with its owner, and
-                                        this project makes no commercial claim to
-                                        any of them.</div>
+
+                                <div class="legal-subsection">
+                                    <h4>1.3 No transfer of ownership</h4>
+                                    <p>Nothing in these terms transfers ownership of the website or its original work to any user. Access to and use of the website do not create any ownership interest in the website, its source code, its design, or any other intellectual property of the creator, except for the limited permission expressly stated in Section 3.</p>
                                 </div>
-                            </div>
-                        </div>
+                            </section>
+
+                            <section class="legal-section" aria-labelledby="legal-s2">
+                                <h3 id="legal-s2">2. Fan-Made Project and Non-Affiliation</h3>
+
+                                <div class="legal-subsection">
+                                    <h4>2.1 Unofficial and fan-made status</h4>
+                                    <p>This website is an unofficial, fan-made project. It was independently created by Elijah Shepherd for personal movie-watching tracking purposes, specifically to help users track films in preparation for Avengers: Doomsday. The website is a personal tracking aid and is not an official product, publication, or service of any film studio or rights holder.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>2.2 No affiliation, endorsement, or sponsorship</h4>
+                                    <p>This website is not affiliated with, endorsed by, sponsored by, or associated with any official company, organization, studio, or rights holder, including but not limited to Marvel, Fox, Disney, or their respective subsidiaries and affiliates. No such company or rights holder has reviewed, approved, authorized, or taken part in the creation of this website.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>2.3 No implied relationship</h4>
+                                    <p>The inclusion of any film title, character name, logo, trademark, or other reference to a film or franchise on this website does not imply any partnership, joint venture, agency, licensing, or other relationship between the creator and the owner of that material. Nothing on this website should be understood as an official statement by any such owner.</p>
+                                </div>
+                            </section>
+
+                            <section class="legal-section" aria-labelledby="legal-s3">
+                                <h3 id="legal-s3">3. Permitted Use</h3>
+
+                                <div class="legal-subsection">
+                                    <h4>3.1 Intended purpose</h4>
+                                    <p>Users are permitted to access and use the website for its intended purpose, which is tracking personal movie-watching progress, including marking films as not started, watching, or finished, recording finish dates, viewing progress summaries, and managing personal progress data stored on the user's own device.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>3.2 Personal and non-commercial use</h4>
+                                    <p>Personal, non-commercial use of the website is permitted. Use is permitted only for the user's own private tracking and planning. Any use beyond that scope requires prior written permission from Elijah Shepherd.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>3.3 Scope of the permission</h4>
+                                    <p>The permission in this section allows a user to view and interact with the website through a standard web browser on the user's own device. It includes the ordinary use of the website as presented, without alteration of its code or content.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>3.4 Limitations of the permission</h4>
+                                    <p>The permission granted in this section is limited, non-exclusive, non-transferable, and revocable at any time. It does not include any right to copy, reproduce, modify, distribute, sublicense, or create derivative works from the website or its source code, and it does not grant any license to the creator's intellectual property beyond the right to use the website as described in this section. All rights not expressly granted are reserved.</p>
+                                </div>
+                            </section>
+
+                            <section class="legal-section" aria-labelledby="legal-s4">
+                                <h3 id="legal-s4">4. Prohibited Activities</h3>
+
+                                <div class="legal-subsection">
+                                    <p>The following activities are prohibited. A user must not engage in any of them, whether directly or through another person, tool, or automated means.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>4.1 Unauthorized code injection or modification</h4>
+                                    <p>Injecting unauthorized code, scripts, or modifications into the website, or attempting to alter how the website operates for any user other than through the website's own controls.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>4.2 Unauthorized copying or redistribution of source code</h4>
+                                    <p>Copying, reproducing, or redistributing the website's source code, in whole or in part, without prior written permission from Elijah Shepherd.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>4.3 Misrepresentation of ownership or authorship</h4>
+                                    <p>Claiming ownership or authorship of the website, its original code, design, or implementation, or presenting the website or any of its original components as one's own work.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>4.4 Unauthorized modification, reverse engineering, or redistribution</h4>
+                                    <p>Modifying, reverse-engineering, decompiling, disassembling, or redistributing the project, or any part of it, without prior written permission from Elijah Shepherd.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>4.5 Unauthorized commercial use</h4>
+                                    <p>Using the website or its source code for any unauthorized commercial purpose, including selling, licensing, or offering the website or its code for a fee or other consideration, or using it in connection with any commercial product or service, without prior written permission.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>4.6 No grant of ownership, licensing, or redistribution rights</h4>
+                                    <p>Permission to use the website does not grant ownership, licensing, or redistribution rights over its original source code or intellectual property. Any copying, modification, or redistribution that is not expressly permitted by these terms is prohibited, and all rights in the original work remain with Elijah Shepherd, subject to the third-party rights described in Section 5.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>4.7 Enforcement</h4>
+                                    <p>The creator may take reasonable steps to protect the website and its original work, including revoking permission to use the website, restricting access, and pursuing any available legal remedies, if these terms are breached.</p>
+                                </div>
+                            </section>
+
+                            <section class="legal-section" aria-labelledby="legal-s5">
+                                <h3 id="legal-s5">5. Copyright and Intellectual Property</h3>
+
+                                <div class="legal-subsection">
+                                    <h4>5.1 Copyright notice</h4>
+                                    <p>Copyright in the original work of this website, including its original source code, design, layout, and implementation, where applicable, belongs to Elijah Shepherd. All rights in that original work are reserved, except for the limited permission expressly stated in Section 3.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>5.2 Scope of the protected work</h4>
+                                    <p>The protection in this section covers the website's original code and software, its visual design and layout, the selection and arrangement of its content, its text, and its implementation details. It does not extend to film titles, character names, logos, trademarks, or other material that belongs to third parties, which remains subject to the rights of those parties.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>5.3 Third-party rights</h4>
+                                    <p>Marvel-related names, characters, films, logos, trademarks, and other franchise materials remain the property of their respective copyright and trademark holders. This website makes no claim of ownership over any such material and does not claim any commercial interest in it.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>5.4 Limited use of third-party material</h4>
+                                    <p>Film titles, release years, character and franchise names, and logos appear on this website only to identify films in the tracking list and for fan-tracking purposes. Their inclusion is limited to identification and does not transfer any rights and does not imply authorization by the respective holders.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>5.5 Trademark notice</h4>
+                                    <p>Marvel and its film titles are trademarks of Marvel Characters, Inc. The X-Men logo used on this website is a <a href="https://commons.wikimedia.org/wiki/File:X-Men_logo.svg" target="_blank" rel="noopener noreferrer">public domain file</a> from Wikimedia Commons. Any other names, marks, or titles shown on the website belong to their respective owners.</p>
+                                </div>
+                            </section>
+
+                            <section class="legal-section" aria-labelledby="legal-s6">
+                                <h3 id="legal-s6">6. Disclaimer of Liability and Limitation of Liability</h3>
+
+                                <div class="legal-subsection">
+                                    <h4>6.1 Provided as is</h4>
+                                    <p>The website is provided as is and as available, without any warranty or guarantee of any kind, whether express or implied, to the fullest extent permitted by applicable law. This includes, without limitation, any implied warranty of fitness for a particular purpose.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>6.2 No guarantee of availability, accuracy, or suitability</h4>
+                                    <p>The creator makes no guarantee that the website will be uninterrupted, error-free, secure, or available at all times, that its content, including film order, dates, and recommendations, will be accurate or complete, or that the website will be suitable for any particular purpose. Film order, dates, and recommendations are provided as a guide only and may change or contain errors.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>6.3 Limitation of liability</h4>
+                                    <p>To the fullest extent permitted by applicable law, Elijah Shepherd will not be responsible or liable for any direct, indirect, incidental, special, consequential, or punitive damages, or for any loss of data, loss of progress, or loss of profits, arising from the use of, or the inability to use, the website, or from reliance on any information provided on the website, even if advised of the possibility of such damages.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>6.4 User responsibility</h4>
+                                    <p>Each user is responsible for the user's own device, browser, and data. Users should keep their own backups of any progress data they wish to preserve, using the export function provided on the Data page, and should understand that progress data is stored only on the user's own device as described in Section 8.</p>
+                                </div>
+                            </section>
+
+                            <section class="legal-section" aria-labelledby="legal-s7">
+                                <h3 id="legal-s7">7. Changes to These Terms</h3>
+
+                                <div class="legal-subsection">
+                                    <h4>7.1 Right to update, modify, or replace</h4>
+                                    <p>Elijah Shepherd reserves the right to update, modify, or replace these terms, in whole or in part, at any time and for any reason, including to reflect changes to the website, to comply with applicable law, or to clarify the rights and restrictions described in these terms.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>7.2 Publication of changes</h4>
+                                    <p>Changes to these terms will be published on this Legal page. The updated terms will take effect when they are published, unless a different effective date is stated in the updated terms. The date at the top of this document will be updated to reflect the most recent revision.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>7.3 Acceptance by continued use</h4>
+                                    <p>Continued use of the website after changes are published constitutes acceptance of the updated terms. A user who does not accept the updated terms must stop using the website. Users are encouraged to review this page periodically to stay informed of the current terms.</p>
+                                </div>
+                            </section>
+
+                            <section class="legal-section" aria-labelledby="legal-s8">
+                                <h3 id="legal-s8">8. General Provisions</h3>
+
+                                <div class="legal-subsection">
+                                    <h4>8.1 Acceptable use</h4>
+                                    <p>Users must use the website lawfully and in accordance with these terms. Users must not use the website in any manner that infringes the rights of the creator or of any third party, that attempts to disrupt the website for other users, or that violates any applicable law or regulation.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>8.2 User data and local storage</h4>
+                                    <p>Progress data, including film statuses, finish dates, filters, and settings, is stored only in the user's own browser on the user's own device. That data is not sent to the creator or to any third party by the website itself. Users remain in control of their own data and may export a backup of it or reset it at any time from the Data page. Clearing browser data, changing devices, or resetting progress may permanently remove stored progress, and the creator is not responsible for any such loss as described in Section 6.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>8.3 Third-party services and network requests</h4>
+                                    <p>The website loads a typeface, the p5.js library, Tailwind, and the X-Men logo from their respective servers, so those hosts will see a normal network request when the website loads. User progress data is never part of those requests. The website itself provides no accounts, no analytics, and no tracking of user progress.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>8.4 No waiver</h4>
+                                    <p>Failure to enforce any provision of these terms does not waive that provision or any other provision, and does not create any ongoing permission beyond what is expressly stated in these terms.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>8.5 Severability</h4>
+                                    <p>If any provision of these terms is held to be invalid, illegal, or unenforceable, that provision will be severed from these terms to the minimum extent necessary, and the remaining provisions will continue in full force and effect.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>8.6 Interpretation</h4>
+                                    <p>Headings, section numbers, and subsection numbers in these terms are included for convenience and organization only and do not affect interpretation. References to the website include its pages, content, design, and code as described in Section 1. Any ambiguity will be interpreted in a manner consistent with the stated purpose of this website as an unofficial, fan-made tracking project.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>8.7 Reservation of rights</h4>
+                                    <p>Except for the limited permission expressly granted in Section 3, all rights in the website and its original work are reserved by Elijah Shepherd, subject to the third-party rights described in Section 5. No additional rights are granted by implication, estoppel, or otherwise.</p>
+                                </div>
+
+                                <div class="legal-subsection">
+                                    <h4>8.8 Entire terms</h4>
+                                    <p>These terms, as published on this Legal page, constitute the entire terms governing use of the website. No oral or written statement outside these terms changes these terms unless it is published on this page as an update under Section 7.</p>
+                                </div>
+                            </section>
+
+                            <p class="legal-signoff">By using this website, you acknowledge that you have read and understood these terms and agree to be bound by them.</p>
+                        </article>
                     </section>
 
                 </div>

@@ -29,8 +29,8 @@ Additional rules:
 - No gradients in the interface (apart from the finished row status text treatment and the logo's internal sheen).
 - No em dashes in any text.
 - No all caps text, no uppercase transforms, no letter spacing tricks.
-- No numbered card or section labels. Films are not numbered on screen. Their order is the order of the list.
-- Interface icons are filled inline SVG symbols from a sprite at the top of the body. Universe marks are the supplied inline red Marvel SVG and the X-Men logo asset, shown larger than text-sized icons. No Unicode symbols, no emoji, no outlined icons.
+- No numbered card or section labels. Films are not numbered on screen. Their order is the order of the list. The Legal document is the sole exception, with numbered sections and subsections used only to structure the terms.
+- Interface icons are filled inline SVG symbols from a sprite at the top of the body. Universe marks are the supplied inline red Marvel SVG and the X-Men logo asset, shown larger than text-sized icons. No Unicode symbols, no emoji, no outlined icons. The Legal document is text only and contains no icons.
 - The guide reuses clones of the real search field, filter controls, film rows, watch-status controls, mandatory shimmer frame, and progress card. p5.js animates those DOM components directly; it does not draw substitute illustrations or a canvas. The guide copy remains regular HTML text, and the p5 animation loop is disabled when `prefers-reduced-motion: reduce` is active.
 - Everything is strictly 2D.
 
@@ -76,7 +76,7 @@ Navigation uses hash routes, each with its own content only. The last page and i
 - `#checklist`: heading, a Guide group, and the Films group.
 - `#progress`: Overview, Completion, Mandatory films, Achievements.
 - `#data`: Saved on this device, Manage.
-- `#legal`: Ownership, Your data, Terms.
+- `#legal`: Terms of Use and Legal Notice, eight numbered sections.
 
 ### Checklist page
 
@@ -119,13 +119,19 @@ Finishing sets a timestamp. Moving back to another state removes it.
 
 ### Legal page
 
-A short, readable notice in three groups, built from the same outer group and inner card pattern as every other page. Nothing here changes progress or is stored; the only control is one outbound credit link.
+A formal legal document titled Terms of Use and Legal Notice, presented as a single rounded outer card (`--g1`) with continuous text, not as outer groups and inner cards. Nothing here changes progress or is stored; the only control is one outbound credit link. The page contains no icons, illustrations, emojis, or decorative elements. Numbered sections and subsections are used only for this document structure and do not affect film or card numbering elsewhere.
 
-- Ownership: a fan project made for personal use, film titles and logos used only to identify films, and the Marvel trademark plus the X-Men logo credit. The Wikimedia Commons file link uses the same public domain credit as the line below the film list.
-- Your data: everything stays in this browser on this device and is never sent anywhere, and Export or Reset on the Data page keeps the reader in control.
-- Terms: no warranty, no tracking (the page names the external hosts it loads a typeface, p5.js, Tailwind and the X-Men logo from, and says progress is never part of those requests), and no affiliation or commercial claim to any title or logo.
+- Document head: title, last updated date, and a preamble stating that use of the website constitutes agreement to the terms.
+- 1. Project Ownership and Creator: Elijah Shepherd is identified as the sole creator and developer, the original work is described, and no ownership is transferred by use.
+- 2. Fan-Made Project and Non-Affiliation: the website is stated to be unofficial and fan-made, independently created for personal movie-watching tracking in preparation for Avengers: Doomsday, and not affiliated with, endorsed by, sponsored by, or associated with Marvel, Fox, Disney, or their subsidiaries and affiliates.
+- 3. Permitted Use: access for tracking movie-watching progress, personal and non-commercial use only, with a limited, non-exclusive, non-transferable, revocable permission that grants no license to the source code or intellectual property.
+- 4. Prohibited Activities: unauthorized code injection or modification, copying or redistributing source code, claiming ownership or authorship, presenting original components as one's own work, unauthorized modification, reverse engineering, or redistribution, and unauthorized commercial use, with an express statement that permission to use grants no ownership, licensing, or redistribution rights.
+- 5. Copyright and Intellectual Property: copyright notice for Elijah Shepherd covering original source code, design, layout, and implementation, with Marvel-related names, characters, films, logos, and trademarks remaining the property of their respective holders and shown only for identification and fan-tracking purposes. The Marvel trademark and X-Men logo credits are retained, including the Wikimedia Commons public domain file link.
+- 6. Disclaimer of Liability and Limitation of Liability: the website is provided as is, with no guarantee of uninterrupted availability, accuracy, or suitability, and the creator is not responsible for damages arising from use or inability to use.
+- 7. Changes to These Terms: the creator may update, modify, or replace the terms at any time, changes take effect on publication, and continued use constitutes acceptance.
+- 8. General Provisions: acceptable use, user data and local storage, third-party services and network requests, no waiver, severability, interpretation, reservation of rights, and entire terms. Local storage, Export and Reset control, and the named external hosts for the typeface, p5.js, Tailwind, and the X-Men logo are retained from the previous notice, with progress never part of those requests.
 
-The page uses the filled `i-shield` and `i-scale` sprite icons, the in-card link inherits the card text color with a muted underline, and the page title follows the same `MM | Legal` pattern as the other secondary pages.
+Typography follows the standard scale: document title 1.35rem, section headings 1.05rem, subsection headings 0.92rem, body 0.88rem with 1.65 line height, all in Instrument Sans at weights 400 and 600, with no borders, shadows, gradients, or hover effects. The in-document link inherits the text color with a muted underline, and the page title follows the same `MM | Legal` pattern as the other secondary pages.
 
 ## Celebrations
 
